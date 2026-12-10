@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DetailKeranjang;
+use App\Models\DetailPesanan;
+use App\Models\Keranjang;
+use App\Models\Pembayaran;
+use App\Models\Pesanan;
+use App\Models\Produk;
+use App\Models\RiwayatStok;
+use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class CheckoutController extends Controller
+{
+    public function create(Request $request): View
+    {
+        $cart = Keranjang::with('detailKeranjang.produk.kategori')
+            ->where('id_users', $request->user()->getAuthIdentifier())
+            ->first();
+
+        return view('pembeli.checkout.create', [
+            'cart' => $cart,
+            'qrisEnabled' => filled(config('warungtri.payments.qris_code')),
+            'pickup' => config('warungtri.pickup'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $availableMethods = ['tunai_saat_ambil'];
+
+        if (filled(config('warungtri.payments.qris_code'))) {
+            $availableMethods[] = 'qris';
+        }
+
+        $validated = $request->validate([
+            'metode_pembayaran' => ['required', Rule::in($availableMethods)],
+        ]);
+        $userId = (int) $request->user()->getAuthIdentifier();
+
+        $order = DB::transaction(function () use ($validated, $userId): Pesanan {
+            $cart = Keranjang::where('id_users', $userId)->lockForUpdate()->first();
+
+            if (! $cart) {
+                throw ValidationException::withMessages([
+                    'keranjang' => 'Keranjang Anda masih kosong.',
+                ]);
+            }
+
+            $items = DetailKeranjang::where('id_keranjang', $cart->getKey())
+                ->orderBy('id_produk')
+                ->lockForUpdate()
+                ->get();
+
+            if ($items->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'keranjang' => 'Keranjang Anda masih kosong.',
+                ]);
+            }
+
+            $products = Produk::whereIn('id_produk', $items->pluck('id_produk')->unique())
+                ->orderBy('id_produk')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id_produk');
+
+            foreach ($items->groupBy('id_produk') as $productId => $productItems) {
+                $product = $products->get($productId);
+                $requestedQuantity = (int) $productItems->sum('jumlah');
+
+                if (! $product || $product->stok < $requestedQuantity) {
+                    throw ValidationException::withMessages([
+                        'keranjang' => 'Stok salah satu produk berubah. Periksa kembali keranjang Anda.',
+                    ]);
+                }
+            }
+
+            $totalCents = 0;
+            $lineCents = [];
+
+            foreach ($items as $item) {
+                $product = $products->get($item->id_produk);
+
+                $unitCents = Money::toCents($product->harga);
+                $subtotalCents = $unitCents * (int) $item->jumlah;
+                $lineCents[$item->getKey()] = [$unitCents, $subtotalCents];
+                $totalCents += $subtotalCents;
+            }
+
+            $order = Pesanan::create([
+                'id_users' => $userId,
+                'tanggal_pesanan' => now(),
+                'total_harga' => Money::fromCents($totalCents),
+                'status_pesanan' => 'menunggu_diproses',
+            ]);
+
+            foreach ($items as $item) {
+                $product = $products->get($item->id_produk);
+                [$unitCents, $subtotalCents] = $lineCents[$item->getKey()];
+                $stockBefore = (int) $product->stok;
+                $stockAfter = $stockBefore - (int) $item->jumlah;
+
+                DetailPesanan::create([
+                    'id_pesanan' => $order->getKey(),
+                    'id_produk' => $product->getKey(),
+                    'jumlah' => $item->jumlah,
+                    'harga_satuan' => Money::fromCents($unitCents),
+                    'subtotal' => Money::fromCents($subtotalCents),
+                ]);
+
+                $product->stok = $stockAfter;
+                $product->save();
+
+                RiwayatStok::create([
+                    'id_produk' => $product->getKey(),
+                    'jenis_perubahan' => 'keluar',
+                    'jumlah_perubahan' => $item->jumlah,
+                    'stok_sebelum' => $stockBefore,
+                    'stok_sesudah' => $stockAfter,
+                    'keterangan' => 'Checkout pesanan #'.$order->getKey(),
+                    'tanggal_perubahan' => now(),
+                ]);
+            }
+
+            Pembayaran::create([
+                'id_pesanan' => $order->getKey(),
+                'metode_pembayaran' => $validated['metode_pembayaran'],
+                'status_pembayaran' => 'belum_dibayar',
+                'tanggal_pembayaran' => null,
+                'kode_qris' => $validated['metode_pembayaran'] === 'qris'
+                    ? config('warungtri.payments.qris_code')
+                    : null,
+            ]);
+
+            DetailKeranjang::where('id_keranjang', $cart->getKey())->delete();
+
+            return $order;
+        });
+
+        return redirect()
+            ->route('pembeli.orders.show', $order)
+            ->with('status', 'Pesanan berhasil dibuat. Silakan ambil langsung di warung.');
+    }
+}
