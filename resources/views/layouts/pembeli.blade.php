@@ -51,6 +51,7 @@
                         </summary>
                         <div class="profile-menu-panel">
                             <span class="profile-menu-name">{{ $buyer->nama }}</span>
+                            <a class="profile-menu-link" href="{{ route('pembeli.profile.edit') }}">Profil &amp; Akun</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button class="link-button" type="submit">Keluar</button>

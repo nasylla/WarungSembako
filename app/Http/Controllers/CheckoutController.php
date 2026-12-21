@@ -41,7 +41,19 @@ class CheckoutController extends Controller
         }
 
         $validated = $request->validate([
+            'nama_pengambil' => ['required', 'string', 'max:100'],
+            'no_hp_pengambil' => ['required', 'string', 'max:25', 'regex:/^[0-9+().\-\s]{8,25}$/'],
+            'catatan_pesanan' => ['nullable', 'string', 'max:500'],
             'metode_pembayaran' => ['required', Rule::in($availableMethods)],
+        ], [
+            'nama_pengambil.required' => 'Nama lengkap pemesan wajib diisi.',
+            'nama_pengambil.max' => 'Nama pemesan maksimal 100 karakter.',
+            'no_hp_pengambil.required' => 'Nomor WhatsApp atau kontak aktif wajib diisi.',
+            'no_hp_pengambil.regex' => 'Nomor kontak harus berisi 8 hingga 25 karakter angka atau format nomor telepon yang valid.',
+            'no_hp_pengambil.max' => 'Nomor kontak maksimal 25 karakter.',
+            'catatan_pesanan.max' => 'Catatan untuk warung maksimal 500 karakter.',
+            'metode_pembayaran.required' => 'Pilih metode pembayaran.',
+            'metode_pembayaran.in' => 'Metode pembayaran yang dipilih belum tersedia.',
         ]);
         $userId = (int) $request->user()->getAuthIdentifier();
 
@@ -99,6 +111,9 @@ class CheckoutController extends Controller
                 'tanggal_pesanan' => now(),
                 'total_harga' => Money::fromCents($totalCents),
                 'status_pesanan' => 'menunggu_diproses',
+                'nama_pengambil' => $validated['nama_pengambil'],
+                'no_hp_pengambil' => $validated['no_hp_pengambil'],
+                'catatan_pesanan' => $validated['catatan_pesanan'] ?? null,
             ]);
 
             foreach ($items as $item) {
@@ -146,6 +161,6 @@ class CheckoutController extends Controller
 
         return redirect()
             ->route('pembeli.orders.show', $order)
-            ->with('status', 'Pesanan berhasil dibuat. Silakan ambil langsung di warung.');
+            ->with('status', 'Pesanan berhasil dibuat. Silahkan ambil langsung di warung.');
     }
 }

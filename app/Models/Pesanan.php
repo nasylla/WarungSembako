@@ -20,6 +20,9 @@ class Pesanan extends Model
         'tanggal_pesanan',
         'total_harga',
         'status_pesanan',
+        'nama_pengambil',
+        'no_hp_pengambil',
+        'catatan_pesanan',
     ];
 
     public function user(): BelongsTo

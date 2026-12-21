@@ -13,6 +13,7 @@ use App\Models\RiwayatStok;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class StorefrontTest extends TestCase
@@ -34,11 +35,18 @@ class StorefrontTest extends TestCase
 
         $this->get(route('pembeli.catalog', ['q' => 'Beras']))
             ->assertOk()
-            ->assertSee($product->nama_produk);
+            ->assertSee($product->nama_produk)
+            ->assertSee('data-async-cart-add', false)
+            ->assertSee('value="stay"', false);
 
         $this->get(route('pembeli.products.show', $product))
             ->assertOk()
             ->assertSee($product->deskripsi)
+            ->assertSee('Atur Jumlah Pembelian')
+            ->assertSee('name="next_step"', false)
+            ->assertSee('value="stay"', false)
+            ->assertSee('data-async-cart-add', false)
+            ->assertSee('Beli Sekarang')
             ->assertSee('Rekomendasi Produk Serupa');
 
         $this->get(route('pembeli.cart'))->assertOk()->assertSee('Keranjang Anda masih kosong');
@@ -47,6 +55,254 @@ class StorefrontTest extends TestCase
 
         $this->assertFileExists(public_path('css/warungtri-store.css'));
         $this->assertFileExists(public_path('images/logo-warungtri.png'));
+    }
+
+    public function test_buyer_home_product_cards_use_the_async_cart_handler(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category);
+
+        foreach ([route('home'), route('pembeli.home')] as $homeRoute) {
+            $homeResponse = $this->actingAs($buyer)
+                ->get($homeRoute)
+                ->assertOk()
+                ->assertSee($product->nama_produk)
+                ->assertSee("document.querySelectorAll('[data-async-cart-add]')", false);
+
+            $this->assertMatchesRegularExpression(
+                '/<form\b(?=[^>]*action="'.preg_quote(route('pembeli.cart.add', $product), '/').'")(?=[^>]*data-async-cart-add)[^>]*>/',
+                $homeResponse->getContent(),
+            );
+        }
+    }
+
+    public function test_product_detail_uses_the_stored_image_and_keeps_a_placeholder_when_missing(): void
+    {
+        Storage::fake('public');
+        $category = $this->createCategory();
+        $product = $this->createProduct($category);
+        $product->gambar = 'products/beras-raja.jpg';
+        $product->save();
+        Storage::disk('public')->put($product->gambar, 'image');
+
+        $this->get(route('pembeli.products.show', $product))
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($product->gambar), false)
+            ->assertSee('alt="'.$product->nama_produk.'"', false);
+
+        $product->gambar = null;
+        $product->save();
+
+        $this->get(route('pembeli.products.show', $product))
+            ->assertOk()
+            ->assertSee('Foto produk belum tersedia');
+    }
+
+    public function test_product_detail_disables_purchase_when_stock_is_empty(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 0);
+
+        $this->get(route('pembeli.products.show', $product))
+            ->assertOk()
+            ->assertSee('Stok habis')
+            ->assertSee('name="next_step"', false)
+            ->assertSee('disabled', false);
+
+        $this->actingAs($buyer)
+            ->from(route('pembeli.products.show', $product))
+            ->post(route('pembeli.cart.add', $product), [
+                'jumlah' => 1,
+                'next_step' => 'stay',
+            ])
+            ->assertRedirect(route('pembeli.products.show', $product))
+            ->assertInvalid([
+                'jumlah' => 'Produk sedang habis dan tidak dapat ditambahkan.',
+            ]);
+
+        $this->assertSame(0, DetailKeranjang::count());
+    }
+
+    public function test_buy_now_adds_the_product_to_the_existing_cart_and_opens_checkout(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 5);
+
+        $this->actingAs($buyer)
+            ->post(route('pembeli.cart.add', $product), [
+                'jumlah' => 2,
+                'next_step' => 'checkout',
+            ])
+            ->assertRedirect(route('pembeli.checkout'));
+
+        $cart = Keranjang::where('id_users', $buyer->getKey())->firstOrFail();
+        $this->assertDatabaseHas('detail_keranjang', [
+            'id_keranjang' => $cart->getKey(),
+            'id_produk' => $product->getKey(),
+            'jumlah' => 2,
+        ]);
+    }
+
+    public function test_add_to_cart_from_product_detail_stays_on_detail_and_updates_navbar_count(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 5);
+        $productDetailUrl = route('pembeli.products.show', $product);
+
+        $this->actingAs($buyer)
+            ->from($productDetailUrl)
+            ->post(route('pembeli.cart.add', $product), [
+                'jumlah' => 2,
+                'next_step' => 'stay',
+            ])
+            ->assertRedirect($productDetailUrl)
+            ->assertSessionHas('status', 'Produk berhasil ditambahkan ke keranjang.');
+
+        $this->get($productDetailUrl)
+            ->assertOk()
+            ->assertSee('aria-label="Keranjang, 2 item"', false)
+            ->assertSee('class="cart-count">2</span>', false);
+
+        $this->from($productDetailUrl)
+            ->post(route('pembeli.cart.add', $product), [
+                'jumlah' => 1,
+                'next_step' => 'stay',
+            ])
+            ->assertRedirect($productDetailUrl);
+
+        $cart = Keranjang::where('id_users', $buyer->getKey())->firstOrFail();
+        $this->assertSame(1, DetailKeranjang::where('id_keranjang', $cart->getKey())->count());
+        $this->assertDatabaseHas('detail_keranjang', [
+            'id_keranjang' => $cart->getKey(),
+            'id_produk' => $product->getKey(),
+            'jumlah' => 3,
+        ]);
+        $this->get($productDetailUrl)
+            ->assertOk()
+            ->assertSee('aria-label="Keranjang, 3 item"', false);
+    }
+
+    public function test_async_product_add_increments_existing_cart_item_and_returns_updated_count(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 5);
+
+        $this->actingAs($buyer)
+            ->postJson(route('pembeli.cart.add', $product), [
+                'jumlah' => 2,
+                'next_step' => 'stay',
+            ])
+            ->assertOk()
+            ->assertJson([
+                'message' => 'Produk berhasil ditambahkan ke keranjang.',
+                'cart_item_count' => 2,
+            ]);
+
+        $this->postJson(route('pembeli.cart.add', $product), [
+            'jumlah' => 1,
+            'next_step' => 'stay',
+        ])
+            ->assertOk()
+            ->assertJson([
+                'message' => 'Produk berhasil ditambahkan ke keranjang.',
+                'cart_item_count' => 3,
+            ]);
+
+        $cart = Keranjang::where('id_users', $buyer->getKey())->firstOrFail();
+        $this->assertSame(1, DetailKeranjang::where('id_keranjang', $cart->getKey())->count());
+        $this->assertDatabaseHas('detail_keranjang', [
+            'id_keranjang' => $cart->getKey(),
+            'id_produk' => $product->getKey(),
+            'jumlah' => 3,
+        ]);
+        $this->get(route('pembeli.products.show', $product))
+            ->assertOk()
+            ->assertSee('aria-label="Keranjang, 3 item"', false);
+        $this->get(route('pembeli.cart'))
+            ->assertOk()
+            ->assertSee($product->nama_produk)
+            ->assertSee('Rp 1.050');
+    }
+
+    public function test_async_product_add_returns_stock_error_without_creating_cart_item(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 1);
+
+        $this->actingAs($buyer)
+            ->postJson(route('pembeli.cart.add', $product), [
+                'jumlah' => 2,
+                'next_step' => 'stay',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('jumlah')
+            ->assertJsonPath('errors.jumlah.0', 'Stok tidak mencukupi. Tersedia 1.');
+
+        $this->assertSame(0, DetailKeranjang::count());
+    }
+
+    public function test_catalog_product_cards_add_multiple_products_asynchronously(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $rice = $this->createProduct($category, stock: 4, name: 'Beras', price: '350.00');
+        $oil = $this->createProduct($category, stock: 3, name: 'Minyak', price: '120.00');
+
+        $catalogResponse = $this->actingAs($buyer)
+            ->get(route('pembeli.catalog'))
+            ->assertOk()
+            ->assertSee($rice->nama_produk)
+            ->assertSee($oil->nama_produk);
+
+        $this->assertMatchesRegularExpression(
+            '/<form\b(?=[^>]*action="'.preg_quote(route('pembeli.cart.add', $rice), '/').'")(?=[^>]*data-async-cart-add)[^>]*>/',
+            $catalogResponse->getContent(),
+        );
+        $this->assertMatchesRegularExpression(
+            '/<form\b(?=[^>]*action="'.preg_quote(route('pembeli.cart.add', $oil), '/').'")(?=[^>]*data-async-cart-add)[^>]*>/',
+            $catalogResponse->getContent(),
+        );
+
+        $this->postJson(route('pembeli.cart.add', $rice), [
+            'jumlah' => 1,
+            'next_step' => 'stay',
+        ])->assertOk()->assertJsonPath('cart_item_count', 1);
+
+        $this->postJson(route('pembeli.cart.add', $oil), [
+            'jumlah' => 2,
+            'next_step' => 'stay',
+        ])->assertOk()->assertJsonPath('cart_item_count', 3);
+
+        $this->postJson(route('pembeli.cart.add', $rice), [
+            'jumlah' => 1,
+            'next_step' => 'stay',
+        ])->assertOk()->assertJsonPath('cart_item_count', 4);
+
+        $cart = Keranjang::where('id_users', $buyer->getKey())->firstOrFail();
+        $this->assertSame(2, DetailKeranjang::where('id_keranjang', $cart->getKey())->count());
+        $this->assertDatabaseHas('detail_keranjang', [
+            'id_keranjang' => $cart->getKey(),
+            'id_produk' => $rice->getKey(),
+            'jumlah' => 2,
+        ]);
+        $this->assertDatabaseHas('detail_keranjang', [
+            'id_keranjang' => $cart->getKey(),
+            'id_produk' => $oil->getKey(),
+            'jumlah' => 2,
+        ]);
+        $this->get(route('pembeli.catalog'))
+            ->assertOk()
+            ->assertSee('aria-label="Keranjang, 4 item"', false);
+        $this->get(route('pembeli.cart'))
+            ->assertOk()
+            ->assertSee($rice->nama_produk)
+            ->assertSee($oil->nama_produk);
     }
 
     public function test_guest_can_browse_storefront_but_must_login_to_transact(): void
@@ -149,12 +405,14 @@ class StorefrontTest extends TestCase
             ->assertSee('href="'.$mapUrl.'"', false)
             ->assertSee('href="tel:+6288985285404"', false);
 
+        $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 1]);
         $this->actingAs($buyer)
             ->get(route('pembeli.checkout'))
             ->assertOk()
             ->assertSee($address)
             ->assertSee('05.00–11.00 WIB')
             ->assertSee('+62 889-8528-5404')
+            ->assertSee('10–15 Menit')
             ->assertSee('href="'.$mapUrl.'"', false)
             ->assertSee('href="tel:+6288985285404"', false);
     }
@@ -180,14 +438,51 @@ class StorefrontTest extends TestCase
             ->assertNotFound();
 
         $this->actingAs($buyer)
+            ->patch(route('pembeli.cart.update', $item->getKey()), ['jumlah' => 1])
+            ->assertRedirect(route('pembeli.cart'));
+
+        $this->assertSame(1, (int) $item->fresh()->jumlah);
+        $this->assertSame('350.00', number_format((float) $item->fresh()->subtotal, 2, '.', ''));
+
+        $this->actingAs($buyer)
             ->patch(route('pembeli.cart.update', $item->getKey()), ['jumlah' => 4])
             ->assertRedirect(route('pembeli.cart'));
 
         $this->assertSame(4, (int) $item->fresh()->jumlah);
+        $this->assertSame('1400.00', number_format((float) $item->fresh()->subtotal, 2, '.', ''));
 
         $this->delete(route('pembeli.cart.remove', $item->getKey()))
             ->assertRedirect(route('pembeli.cart'));
         $this->assertDatabaseMissing('detail_keranjang', ['id_detail_keranjang' => $item->getKey()]);
+        $this->get(route('pembeli.cart'))
+            ->assertOk()
+            ->assertSee('Keranjang Anda masih kosong');
+    }
+
+    public function test_cart_shows_product_subtotals_and_total_from_database_items(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $rice = $this->createProduct($category, stock: 2, name: 'Beras', price: '350.00');
+        $oil = $this->createProduct($category, stock: 5, name: 'Minyak', price: '120.00');
+
+        $this->actingAs($buyer)->post(route('pembeli.cart.add', $rice), ['jumlah' => 2]);
+        $this->post(route('pembeli.cart.add', $oil), ['jumlah' => 1]);
+
+        $this->get(route('pembeli.cart'))
+            ->assertOk()
+            ->assertSee($rice->nama_produk)
+            ->assertSee($oil->nama_produk)
+            ->assertSee($category->nama_kategori)
+            ->assertSee('Rp 350 / item')
+            ->assertSee('Rp 700')
+            ->assertSee('Rp 120')
+            ->assertSee('Rp 820')
+            ->assertSee('aria-label="Foto produk '.$rice->nama_produk.' belum tersedia"', false)
+            ->assertSee('aria-label="Kurangi jumlah '.$rice->nama_produk.'"', false)
+            ->assertSee('aria-label="Tambah jumlah '.$rice->nama_produk.'" disabled', false)
+            ->assertSee('aria-label="Kurangi jumlah '.$oil->nama_produk.'" disabled', false)
+            ->assertSee('href="'.route('pembeli.checkout').'"', false);
     }
 
     public function test_checkout_creates_order_payment_stock_history_and_restricts_order_visibility(): void
@@ -197,15 +492,37 @@ class StorefrontTest extends TestCase
         $product = $this->createProduct($category, stock: 5);
 
         $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 2]);
-        $this->get(route('pembeli.checkout'))->assertOk()->assertSee('Beras Premium');
+        $this->get(route('pembeli.checkout'))
+            ->assertOk()
+            ->assertSee('Daftar Belanja Sembako')
+            ->assertSee($product->nama_produk)
+            ->assertSee('Data Pengambil Pesanan')
+            ->assertSee('Rincian Pembayaran')
+            ->assertSee('Stok tersedia: 5')
+            ->assertSee('value="'.$buyer->nama.'"', false)
+            ->assertSee('value="'.$buyer->no_hp.'"', false)
+            ->assertSee('Rp 700')
+            ->assertSee('Biaya layanan & kemasan')
+            ->assertSee('Biaya pengiriman')
+            ->assertSee('Tunai di Warung')
+            ->assertSee('aria-current="step"', false);
 
-        $this->post(route('pembeli.checkout.store'), [
+        $pickupNote = '<b>pilih telur</b> yang tidak retak.';
+        $response = $this->post(route('pembeli.checkout.store'), [
+            'nama_pengambil' => 'Nama Pengambil',
+            'no_hp_pengambil' => '0812-3456-7890',
+            'catatan_pesanan' => $pickupNote,
             'metode_pembayaran' => 'tunai_saat_ambil',
-        ])->assertRedirect();
+        ]);
 
         $order = Pesanan::where('id_users', $buyer->getKey())->firstOrFail();
+        $response->assertRedirect(route('pembeli.orders.show', $order))
+            ->assertSessionHas('status', 'Pesanan berhasil dibuat. Silakan ambil langsung di warung.');
         $this->assertSame('700.00', number_format((float) $order->total_harga, 2, '.', ''));
         $this->assertSame('menunggu_diproses', $order->status_pesanan);
+        $this->assertSame('Nama Pengambil', $order->nama_pengambil);
+        $this->assertSame('0812-3456-7890', $order->no_hp_pengambil);
+        $this->assertSame($pickupNote, $order->catatan_pesanan);
         $this->assertSame(1, DetailPesanan::where('id_pesanan', $order->getKey())->count());
         $this->assertSame('tunai_saat_ambil', $order->pembayaran->metode_pembayaran);
         $this->assertSame('belum_dibayar', $order->pembayaran->status_pembayaran);
@@ -215,7 +532,14 @@ class StorefrontTest extends TestCase
         $this->assertSame(0, DetailKeranjang::count());
 
         $this->get(route('pembeli.orders.index'))->assertOk()->assertSee('Pesanan #'.$order->getKey());
-        $this->get(route('pembeli.orders.show', $order))->assertOk()->assertSee('Pesanan #'.$order->getKey());
+        $this->get(route('pembeli.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Pesanan #'.$order->getKey())
+            ->assertSee('Nama Pengambil')
+            ->assertSee('0812-3456-7890')
+            ->assertSee('&lt;b&gt;pilih telur&lt;/b&gt; yang tidak retak.', false)
+            ->assertDontSee($pickupNote, false)
+            ->assertSee('Konfirmasi');
 
         $anotherBuyer = $this->createBuyer('another@example.test');
         $this->actingAs($anotherBuyer)
@@ -234,7 +558,11 @@ class StorefrontTest extends TestCase
         $product->save();
 
         $this->from(route('pembeli.checkout'))
-            ->post(route('pembeli.checkout.store'), ['metode_pembayaran' => 'tunai_saat_ambil'])
+            ->post(route('pembeli.checkout.store'), [
+                'nama_pengambil' => $buyer->nama,
+                'no_hp_pengambil' => $buyer->no_hp,
+                'metode_pembayaran' => 'tunai_saat_ambil',
+            ])
             ->assertRedirect(route('pembeli.checkout'))
             ->assertSessionHasErrors('keranjang');
 
@@ -253,12 +581,84 @@ class StorefrontTest extends TestCase
         config(['warungtri.payments.qris_code' => null]);
         $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 1]);
 
-        $this->post(route('pembeli.checkout.store'), ['metode_pembayaran' => 'qris'])
+        $this->get(route('pembeli.checkout'))
+            ->assertOk()
+            ->assertSee('QRIS')
+            ->assertSee('aria-disabled="true"', false)
+            ->assertSee('kode QRIS resmi belum dikonfigurasi');
+
+        $this->post(route('pembeli.checkout.store'), [
+            'nama_pengambil' => $buyer->nama,
+            'no_hp_pengambil' => $buyer->no_hp,
+            'metode_pembayaran' => 'qris',
+        ])
             ->assertSessionHasErrors('metode_pembayaran');
 
         $this->assertSame(0, Pesanan::count());
         $this->assertSame(5, (int) $product->fresh()->stok);
         $this->assertSame(1, DetailKeranjang::count());
+    }
+
+    public function test_checkout_rejects_invalid_pickup_contact_without_creating_an_order(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 3);
+
+        $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 1]);
+
+        $this->from(route('pembeli.checkout'))
+            ->post(route('pembeli.checkout.store'), [
+                'nama_pengambil' => '',
+                'no_hp_pengambil' => 'kontak tidak valid',
+                'metode_pembayaran' => 'tunai_saat_ambil',
+            ])
+            ->assertRedirect(route('pembeli.checkout'))
+            ->assertInvalid([
+                'nama_pengambil' => 'Nama lengkap pemesan wajib diisi.',
+                'no_hp_pengambil' => 'Nomor kontak harus berisi 8 hingga 25 karakter angka atau format nomor telepon yang valid.',
+            ]);
+
+        $this->assertSame(0, Pesanan::count());
+        $this->assertSame(3, (int) $product->fresh()->stok);
+        $this->assertSame(1, DetailKeranjang::count());
+    }
+
+    public function test_checkout_item_controls_update_quantity_and_remove_item_without_leaving_checkout(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 4);
+
+        $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 2]);
+        $cart = Keranjang::where('id_users', $buyer->getKey())->firstOrFail();
+        $item = DetailKeranjang::where('id_keranjang', $cart->getKey())->firstOrFail();
+
+        $this->get(route('pembeli.checkout'))
+            ->assertOk()
+            ->assertSee('Tambah jumlah '.$product->nama_produk)
+            ->assertSee('Kurangi jumlah '.$product->nama_produk);
+
+        $this->patch(route('pembeli.cart.update', $item->getKey()), [
+            'jumlah' => 3,
+            'return_to' => 'checkout',
+        ])->assertRedirect(route('pembeli.checkout'));
+        $this->assertSame(3, (int) $item->fresh()->jumlah);
+        $this->get(route('pembeli.checkout'))->assertOk()->assertSee('Rp 1.050');
+
+        $this->patch(route('pembeli.cart.update', $item->getKey()), [
+            'jumlah' => 2,
+            'return_to' => 'checkout',
+        ])->assertRedirect(route('pembeli.checkout'));
+        $this->assertSame(2, (int) $item->fresh()->jumlah);
+        $this->get(route('pembeli.checkout'))->assertOk()->assertSee('Rp 700');
+
+        $this->delete(route('pembeli.cart.remove', $item->getKey()), ['return_to' => 'checkout'])
+            ->assertRedirect(route('pembeli.checkout'));
+        $this->assertDatabaseMissing('detail_keranjang', ['id_detail_keranjang' => $item->getKey()]);
+        $this->get(route('pembeli.checkout'))
+            ->assertOk()
+            ->assertSee('Belum ada produk untuk checkout');
     }
 
     public function test_cart_rejects_quantities_above_available_stock(): void
@@ -272,6 +672,25 @@ class StorefrontTest extends TestCase
             ->assertSessionHasErrors('jumlah');
 
         $this->assertSame(0, DetailKeranjang::count());
+    }
+
+    public function test_cart_update_rejects_quantities_above_available_stock(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, stock: 3);
+
+        $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 2]);
+        $cart = Keranjang::where('id_users', $buyer->getKey())->firstOrFail();
+        $item = DetailKeranjang::where('id_keranjang', $cart->getKey())->firstOrFail();
+
+        $this->from(route('pembeli.cart'))
+            ->patch(route('pembeli.cart.update', $item->getKey()), ['jumlah' => 4])
+            ->assertRedirect(route('pembeli.cart'))
+            ->assertSessionHasErrors('jumlah');
+
+        $this->assertSame(2, (int) $item->fresh()->jumlah);
+        $this->assertSame('700.00', number_format((float) $item->fresh()->subtotal, 2, '.', ''));
     }
 
     private function createBuyer(string $email = 'buyer@example.test'): User

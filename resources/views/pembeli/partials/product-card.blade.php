@@ -1,3 +1,9 @@
+@php
+    $asyncCartAddEnabled = auth()->check()
+        && auth()->user()->role === 'pembeli'
+        && request()->routeIs('home', 'pembeli.home', 'pembeli.catalog');
+@endphp
+
 <article class="product-card">
     <a class="product-placeholder" href="{{ route('pembeli.products.show', $product) }}" aria-label="Lihat {{ $product->nama_produk }}">
         @if ($product->gambar)
@@ -31,13 +37,16 @@
 
         <div class="product-actions">
             <a class="button button-muted" href="{{ route('pembeli.products.show', $product) }}">Lihat Detail</a>
-            <form method="POST" action="{{ route('pembeli.cart.add', $product) }}">
+            <form method="POST" action="{{ route('pembeli.cart.add', $product) }}" @if ($asyncCartAddEnabled) data-async-cart-add @endif>
                 @csrf
                 <input type="hidden" name="jumlah" value="1">
-                <button class="button button-primary" type="submit" @disabled($product->stok <= 0)>
+                <button class="button button-primary" type="submit" name="next_step" value="stay" @disabled($product->stok <= 0)>
                     <span aria-hidden="true">&plus;</span> Keranjang
                 </button>
             </form>
         </div>
+        @if ($asyncCartAddEnabled)
+            <div class="product-cart-feedback" data-cart-feedback role="status" aria-live="polite" hidden></div>
+        @endif
     </div>
 </article>

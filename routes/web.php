@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BuyerProfileController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderHistoryController;
@@ -26,6 +27,16 @@ Route::middleware(['auth', 'role:pembeli'])
     ->group(function (): void {
         Route::get('/beranda', [StorefrontController::class, 'home'])->name('pembeli.home');
         Route::redirect('/pembeli/beranda', '/beranda')->name('pembeli.legacy-home');
+
+        Route::get('/profil', [BuyerProfileController::class, 'edit'])->name('pembeli.profile.edit');
+        Route::put('/profil', [BuyerProfileController::class, 'update'])->name('pembeli.profile.update');
+        Route::put('/profil/kata-sandi', [BuyerProfileController::class, 'updatePassword'])->name('pembeli.profile.password');
+        Route::get('/profil/foto', [BuyerProfileController::class, 'photo'])->name('pembeli.profile.photo');
+        Route::post('/profil/foto', [BuyerProfileController::class, 'updatePhoto'])->name('pembeli.profile.photo.update');
+        Route::put('/profil/preferensi/pembayaran', [BuyerProfileController::class, 'updatePreferredPayment'])
+            ->name('pembeli.profile.payment-preference');
+        Route::put('/profil/preferensi/notifikasi-whatsapp', [BuyerProfileController::class, 'updateWhatsappPreference'])
+            ->name('pembeli.profile.whatsapp-preference');
 
         Route::get('/keranjang', [CartController::class, 'index'])->name('pembeli.cart');
         Route::post('/keranjang/produk/{produk}', [CartController::class, 'add'])->name('pembeli.cart.add');

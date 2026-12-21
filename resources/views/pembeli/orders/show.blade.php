@@ -22,6 +22,20 @@
             <span class="order-status">{{ str($order->status_pesanan)->replace('_', ' ')->title() }}</span>
         </div>
 
+        <nav class="checkout-stepper order-stepper" aria-label="Tahapan pemesanan">
+            <ol>
+                <li class="is-complete">
+                    <a href="{{ route('pembeli.cart') }}"><span>1</span><strong>Keranjang</strong></a>
+                </li>
+                <li class="is-complete">
+                    <span>2</span><strong>Data &amp; Pembayaran</strong>
+                </li>
+                <li class="is-current" aria-current="step">
+                    <span>3</span><strong>Konfirmasi</strong>
+                </li>
+            </ol>
+        </nav>
+
         <section class="order-detail-panel">
             <h2>Produk Pesanan</h2>
             @foreach ($order->detailPesanan as $item)
@@ -45,6 +59,24 @@
                 <span>Status pembayaran</span>
                 <strong>{{ $order->pembayaran?->status_pembayaran ? str($order->pembayaran->status_pembayaran)->replace('_', ' ')->title() : 'Belum tersedia' }}</strong>
             </div>
+            @if ($order->nama_pengambil)
+                <div class="order-card-details">
+                    <span>Nama pengambil</span>
+                    <strong>{{ $order->nama_pengambil }}</strong>
+                </div>
+            @endif
+            @if ($order->no_hp_pengambil)
+                <div class="order-card-details">
+                    <span>Kontak pengambil</span>
+                    <strong>{{ $order->no_hp_pengambil }}</strong>
+                </div>
+            @endif
+            @if ($order->catatan_pesanan)
+                <div class="order-card-details">
+                    <span>Catatan untuk warung</span>
+                    <strong>{{ $order->catatan_pesanan }}</strong>
+                </div>
+            @endif
             <p class="checkout-pickup-note">Ambil pesanan langsung di Warung Tri. Layanan pengiriman tidak tersedia.</p>
             <div class="order-pickup-details">
                 <a href="{{ $pickup['map_url'] }}" target="_blank" rel="noopener noreferrer">{{ $pickup['address'] }}</a>

@@ -7,9 +7,11 @@ use App\Models\Keranjang;
 use App\Models\Produk;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -24,10 +26,11 @@ class CartController extends Controller
         return view('pembeli.cart.index', ['cart' => $cart]);
     }
 
-    public function add(Request $request, Produk $produk): RedirectResponse
+    public function add(Request $request, Produk $produk): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'jumlah' => ['required', 'integer', 'min:1'],
+            'next_step' => ['nullable', Rule::in(['cart', 'checkout', 'stay'])],
         ]);
         $userId = (int) $request->user()->getAuthIdentifier();
 
@@ -51,13 +54,35 @@ class CartController extends Controller
             $detail->save();
         });
 
-        return redirect()->route('pembeli.cart')->with('status', 'Produk berhasil ditambahkan ke keranjang.');
+        if ($request->expectsJson()) {
+            $cart = Keranjang::with('detailKeranjang')
+                ->where('id_users', $userId)
+                ->firstOrFail();
+
+            return response()->json([
+                'message' => 'Produk berhasil ditambahkan ke keranjang.',
+                'cart_item_count' => (int) $cart->detailKeranjang->sum('jumlah'),
+            ]);
+        }
+
+        if (($validated['next_step'] ?? 'cart') === 'stay') {
+            return redirect()
+                ->route('pembeli.products.show', $produk)
+                ->with('status', 'Produk berhasil ditambahkan ke keranjang.');
+        }
+
+        $destination = ($validated['next_step'] ?? 'cart') === 'checkout'
+            ? 'pembeli.checkout'
+            : 'pembeli.cart';
+
+        return redirect()->route($destination)->with('status', 'Produk berhasil ditambahkan ke keranjang.');
     }
 
     public function update(Request $request, int $detailKeranjang): RedirectResponse
     {
         $validated = $request->validate([
             'jumlah' => ['required', 'integer', 'min:1'],
+            'return_to' => ['nullable', Rule::in(['cart', 'checkout'])],
         ]);
         $userId = (int) $request->user()->getAuthIdentifier();
 
@@ -77,11 +102,18 @@ class CartController extends Controller
             $detail->save();
         });
 
-        return redirect()->route('pembeli.cart')->with('status', 'Jumlah produk di keranjang diperbarui.');
+        $destination = ($validated['return_to'] ?? 'cart') === 'checkout'
+            ? 'pembeli.checkout'
+            : 'pembeli.cart';
+
+        return redirect()->route($destination)->with('status', 'Jumlah produk di keranjang diperbarui.');
     }
 
     public function remove(Request $request, int $detailKeranjang): RedirectResponse
     {
+        $validated = $request->validate([
+            'return_to' => ['nullable', Rule::in(['cart', 'checkout'])],
+        ]);
         $cart = Keranjang::where('id_users', $request->user()->getAuthIdentifier())->firstOrFail();
         $deleted = DetailKeranjang::where('id_keranjang', $cart->getKey())
             ->whereKey($detailKeranjang)
@@ -91,7 +123,11 @@ class CartController extends Controller
             throw (new ModelNotFoundException)->setModel(DetailKeranjang::class, [$detailKeranjang]);
         }
 
-        return redirect()->route('pembeli.cart')->with('status', 'Produk dihapus dari keranjang.');
+        $destination = ($validated['return_to'] ?? 'cart') === 'checkout'
+            ? 'pembeli.checkout'
+            : 'pembeli.cart';
+
+        return redirect()->route($destination)->with('status', 'Produk dihapus dari keranjang.');
     }
 
     private function lockedCart(int $userId): Keranjang

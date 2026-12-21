@@ -22,20 +22,27 @@ class User extends Authenticatable
 
     protected $fillable = [
         'nama',
+        'nama_panggilan',
         'email',
         'password',
         'no_hp',
         'role',
+        'catatan_pengambilan',
+        'profile_photo_path',
+        'preferred_payment',
+        'notify_whatsapp_ready',
     ];
 
     protected $hidden = [
         'password',
+        'profile_photo_path',
     ];
 
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
+            'notify_whatsapp_ready' => 'boolean',
         ];
     }
 

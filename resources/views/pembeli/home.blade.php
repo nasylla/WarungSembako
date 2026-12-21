@@ -173,4 +173,5 @@
             </div>
         </section>
     </main>
+    @include('pembeli.partials.cart-add-script')
 @endsection

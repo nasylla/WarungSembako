@@ -108,6 +108,7 @@ class StorefrontController extends Controller
         return view('pembeli.catalog.show', [
             'product' => $produk,
             'recommendations' => $this->recommendations->recommend($catalog, collect([$produk]), 4),
+            'pickup' => config('warungtri.pickup'),
         ]);
     }
 }
