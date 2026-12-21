@@ -19,10 +19,10 @@
         </div>
 
         <header class="buyer-header">
-            <a class="buyer-brand" href="{{ route('home') }}" aria-label="WARUNGTRI, beranda">
+            <div class="buyer-brand">
                 <img src="{{ asset('images/logo-warungtri.png') }}" alt="">
                 <span>WARUNGTRI<small>SEMBAKO &amp;<br>KEBUTUHAN POKOK</small></span>
-            </a>
+            </div>
 
             <nav class="buyer-navigation" aria-label="Navigasi utama">
                 <a href="{{ route('home') }}">Beranda</a>

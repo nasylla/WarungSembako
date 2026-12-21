@@ -22,13 +22,13 @@
 
     <header class="store-nav">
         <div class="store-nav-inner">
-            <a class="store-brand" href="{{ $homeUrl }}">
+            <div class="store-brand">
                 <img src="{{ asset('images/logo-warungtri.png') }}" alt="Logo WARUNGTRI">
                 <span class="store-brand-copy">
                     <strong>WARUNGTRI</strong>
                     <small>SEMBAKO &amp; KEBUTUHAN POKOK</small>
                 </span>
-            </a>
+            </div>
 
             <nav class="store-links" aria-label="Navigasi utama">
                 <a class="{{ request()->routeIs('home', 'pembeli.home') ? 'is-active' : '' }}" href="{{ $homeUrl }}">Beranda</a>

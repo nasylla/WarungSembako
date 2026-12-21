@@ -60,7 +60,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     margin-inline: auto;
 }
 
-.store-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--green); white-space: nowrap; }
+.store-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--green); white-space: nowrap; cursor: default; }
 .store-brand img { display: block; width: 43px; height: 43px; object-fit: contain; }
 .store-brand-copy { display: grid; gap: 1px; }
 .store-brand-copy strong { color: var(--green); font-size: 18px; font-weight: 850; letter-spacing: .025em; line-height: 1.15; }

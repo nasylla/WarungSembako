@@ -63,25 +63,39 @@ button {
     display: flex;
     overflow: hidden;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     padding: 48px;
     color: var(--cream);
     background: var(--green);
 }
 
+.brand-group {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+}
+
 .brand-mark {
     position: relative;
     z-index: 1;
-    display: inline-flex;
+    display: flex;
+    align-self: center;
     width: fit-content;
+    justify-content: center;
     padding: 8px;
     border-radius: 16px;
     background: var(--white);
+    cursor: default;
 }
 
 .brand-logo {
     display: block;
-    width: 82px;
+    width: 116px;
     height: auto;
     object-fit: contain;
 }
@@ -90,7 +104,7 @@ button {
     position: relative;
     z-index: 1;
     max-width: 340px;
-    padding-bottom: 28px;
+    text-align: center;
 }
 
 .eyebrow {
@@ -104,15 +118,15 @@ button {
 
 .brand-copy h1 {
     max-width: 320px;
-    margin: 0 0 16px;
+    margin: 0 auto 16px;
     font-size: clamp(2rem, 3.5vw, 2.85rem);
     line-height: 1.12;
     letter-spacing: -0.045em;
 }
 
-.brand-copy > p:last-child {
+.brand-copy > .brand-description {
     max-width: 300px;
-    margin: 0;
+    margin: 0 auto;
     color: rgb(247 243 233 / 78%);
     font-size: 1rem;
     line-height: 1.7;
@@ -376,6 +390,7 @@ button {
     font-weight: 800;
     letter-spacing: 0.04em;
     text-decoration: none;
+    cursor: default;
 }
 
 .public-brand img {
@@ -497,12 +512,12 @@ button {
         padding: 24px 28px;
     }
 
-    .brand-logo {
-        width: 68px;
+    .brand-group {
+        gap: 20px;
     }
 
-    .brand-copy {
-        padding: 24px 0 0;
+    .brand-logo {
+        width: 116px;
     }
 
     .brand-copy h1 {
@@ -510,7 +525,7 @@ button {
         font-size: 1.7rem;
     }
 
-    .brand-copy > p:last-child {
+    .brand-copy > .brand-description {
         font-size: 0.9rem;
     }
 
@@ -634,6 +649,7 @@ button {
     font-weight: 850;
     line-height: 1.1;
     text-decoration: none;
+    cursor: default;
 }
 
 .buyer-brand img {

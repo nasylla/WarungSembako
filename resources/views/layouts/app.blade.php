@@ -10,6 +10,9 @@
 </head>
 <body>
     @yield('content')
-    @include('partials.warungtri-footer')
+    @hasSection('hide-footer')
+    @else
+        @include('partials.warungtri-footer')
+    @endif
 </body>
 </html>

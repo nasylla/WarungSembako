@@ -44,16 +44,29 @@ class ProdukSeeder extends Seeder
                 throw new RuntimeException("Kategori {$namaKategori} belum tersedia. Jalankan KategoriSeeder terlebih dahulu.");
             }
 
-            Produk::firstOrCreate(
+            $satuan = match ($namaKategori) {
+                'Minyak & Margarin' => 'liter',
+                'Minuman & Susu' => 'pcs',
+                'Makanan Instan' => 'pcs',
+                'Gula & Bumbu' => 'pcs',
+                default => 'kg',
+            };
+
+            $produk = Produk::withTrashed()->firstOrCreate(
                 ['nama_produk' => $namaProduk],
                 [
                     'deskripsi' => $deskripsi,
                     'harga' => $harga,
                     'stok' => $stok,
+                    'satuan' => $satuan,
                     'gambar' => null,
                     'id_kategori' => $idKategori,
                 ],
             );
+
+            if (! $produk->trashed() && blank($produk->satuan)) {
+                $produk->update(['satuan' => $satuan]);
+            }
         }
     }
 }

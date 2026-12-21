@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             KategoriSeeder::class,
+            PemilikSeeder::class,
             ProdukSeeder::class,
         ]);
     }

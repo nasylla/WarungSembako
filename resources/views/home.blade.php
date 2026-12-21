@@ -5,10 +5,10 @@
 @section('content')
     <main class="public-page">
         <header class="public-header">
-            <a class="public-brand" href="{{ route('home') }}" aria-label="WARUNGTRI">
+            <div class="public-brand">
                 <img src="{{ asset('images/logo-warungtri.png') }}" alt="Logo WARUNGTRI">
                 <span>WARUNGTRI</span>
-            </a>
+            </div>
 
             <nav class="public-nav" aria-label="Navigasi akun">
                 <a class="public-login-link" href="{{ route('login') }}">Masuk</a>
