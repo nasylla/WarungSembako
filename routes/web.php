@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\PesananController;
+use App\Http\Controllers\Admin\ProdukController;
+use App\Http\Controllers\Admin\ProfilController;
+use App\Http\Controllers\Admin\StokController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -46,5 +53,32 @@ Route::middleware(['auth', 'role:pemilik'])
     ->prefix('pemilik')
     ->name('pemilik.')
     ->group(function (): void {
-        Route::view('/dashboard', 'pemilik.dashboard')->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
+        Route::get('/produk/tambah', [ProdukController::class, 'create'])->name('produk.create');
+        Route::post('/produk', [ProdukController::class, 'store'])->name('produk.store');
+        Route::get('/produk/{produk}', [ProdukController::class, 'show'])->name('produk.show');
+        Route::get('/produk/{produk}/edit', [ProdukController::class, 'edit'])->name('produk.edit');
+        Route::patch('/produk/{produk}', [ProdukController::class, 'update'])->name('produk.update');
+        Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])->name('produk.destroy');
+
+        Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
+        Route::post('/stok/{produk}/mutasi', [StokController::class, 'mutate'])->name('stok.mutate');
+
+        Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori.index');
+        Route::post('/kategori', [KategoriController::class, 'store'])->name('kategori.store');
+        Route::patch('/kategori/{kategori}', [KategoriController::class, 'update'])->name('kategori.update');
+        Route::delete('/kategori/{kategori}', [KategoriController::class, 'destroy'])->name('kategori.destroy');
+
+        Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::patch('/pesanan/{pesanan}/status', [PesananController::class, 'updateStatus'])->name('pesanan.status');
+        Route::post('/pesanan/{pesanan}/konfirmasi-pembayaran', [PesananController::class, 'confirmPayment'])->name('pesanan.confirm-payment');
+
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/unduh', [LaporanController::class, 'export'])->name('laporan.export');
+
+        Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+        Route::patch('/profil', [ProfilController::class, 'update'])->name('profil.update');
     });
