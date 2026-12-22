@@ -20,9 +20,7 @@ body {
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
-    background:
-        radial-gradient(circle at 8% 12%, rgb(217 164 65 / 12%), transparent 25rem),
-        var(--cream);
+    background: #f8f4e8;
 }
 
 body:has(.buyer-auth-page) {
@@ -600,10 +598,7 @@ button {
     min-height: 0;
     padding-bottom: 0;
     color: #263d30;
-    background:
-        radial-gradient(ellipse at 2% 28%, rgb(221 242 224 / 72%), transparent 29rem),
-        radial-gradient(ellipse at 98% 75%, rgb(248 239 207 / 64%), transparent 27rem),
-        #f6faf2;
+    background: #f8f4e8;
 }
 
 .buyer-auth-page [hidden] {
@@ -750,7 +745,7 @@ button {
     min-height: 480px;
     grid-template-columns: minmax(270px, .75fr) minmax(0, 1.55fr);
     align-items: stretch;
-    margin: 20px auto 0;
+    margin: 24px auto;
     gap: 20px;
 }
 

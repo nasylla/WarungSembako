@@ -77,6 +77,7 @@ class LaporanController extends Controller
             'Kode Pesanan',
             'Tanggal',
             'Pembeli',
+            'Produk',
             'Metode Pembayaran',
             'Status Pembayaran',
             'Status Pesanan',
@@ -88,6 +89,9 @@ class LaporanController extends Controller
                 'WT-'.$order->id_pesanan,
                 (string) $order->tanggal_pesanan,
                 $order->user?->nama ?? 'Tidak diketahui',
+                $order->detailPesanan
+                    ->map(fn (DetailPesanan $detail): string => $detail->produk?->nama_produk ?? 'Produk tidak tersedia')
+                    ->implode(', '),
                 $order->pembayaran?->metode_pembayaran ?? '-',
                 $order->pembayaran?->status_pembayaran ?? '-',
                 $order->status_pesanan,
@@ -119,9 +123,9 @@ class LaporanController extends Controller
         }
 
         $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            .'\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            ."\n".'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
             .'<sheetData>'.implode('', $sheetRows).'</sheetData>'
-            .'\n</worksheet>';
+            ."\n".'</worksheet>';
 
         $zip = new ZipArchive;
 
@@ -130,27 +134,27 @@ class LaporanController extends Controller
         }
 
         $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            .'\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            .'\n<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-            .'\n<Default Extension="xml" ContentType="application/xml"/>'
-            .'\n<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            .'\n<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            .'\n</Types>');
+            ."\n".'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            ."\n".'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            ."\n".'<Default Extension="xml" ContentType="application/xml"/>'
+            ."\n".'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            ."\n".'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            ."\n".'</Types>');
 
         $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            .'\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            .'\n<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-            .'\n</Relationships>');
+            ."\n".'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            ."\n".'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            ."\n".'</Relationships>');
 
         $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            .'\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            .'\n<sheets><sheet name="Laporan Penjualan" sheetId="1" r:id="rId1"/></sheets>'
-            .'\n</workbook>');
+            ."\n".'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            ."\n".'<sheets><sheet name="Laporan Penjualan" sheetId="1" r:id="rId1"/></sheets>'
+            ."\n".'</workbook>');
 
         $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            .'\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            .'\n<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            .'\n</Relationships>');
+            ."\n".'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            ."\n".'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            ."\n".'</Relationships>');
 
         $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
         $zip->close();

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\DetailPesanan;
 use App\Models\Kategori;
 use App\Models\Pembayaran;
 use App\Models\PengaturanToko;
@@ -170,6 +171,67 @@ class AdminFeatureTest extends TestCase
         $response->assertOk();
         $this->assertStringEndsWith('.xlsx', $response->headers->get('content-disposition'));
         $this->assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('content-type'));
+    }
+
+    public function test_exported_xlsx_contains_valid_xml_documents_and_product_names(): void
+    {
+        $owner = $this->createOwner();
+        $buyer = $this->createBuyer();
+        $category = Kategori::create(['nama_kategori' => 'Bahan Pokok']);
+        $product = Produk::create([
+            'nama_produk' => 'Beras & Gula',
+            'deskripsi' => 'Produk untuk laporan.',
+            'harga' => 15000,
+            'stok' => 10,
+            'satuan' => 'kg',
+            'gambar' => null,
+            'id_kategori' => $category->getKey(),
+        ]);
+        $order = Pesanan::create([
+            'id_users' => $buyer->getKey(),
+            'tanggal_pesanan' => now(),
+            'total_harga' => 15000,
+            'status_pesanan' => 'menunggu_diproses',
+        ]);
+        DetailPesanan::create([
+            'id_pesanan' => $order->getKey(),
+            'id_produk' => $product->getKey(),
+            'jumlah' => 1,
+            'harga_satuan' => 15000,
+            'subtotal' => 15000,
+        ]);
+
+        $response = $this->actingAs($owner)->get(route('pemilik.laporan.export'));
+        $filePath = $response->baseResponse->getFile()->getPathname();
+        $archive = new \ZipArchive;
+
+        $this->assertSame(true, $archive->open($filePath, \ZipArchive::RDONLY));
+
+        try {
+            foreach ([
+                '[Content_Types].xml',
+                '_rels/.rels',
+                'xl/workbook.xml',
+                'xl/_rels/workbook.xml.rels',
+                'xl/worksheets/sheet1.xml',
+            ] as $xmlFile) {
+                $xml = $archive->getFromName($xmlFile);
+                $this->assertIsString($xml);
+
+                $document = new \DOMDocument;
+                $this->assertTrue($document->loadXML($xml, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING), $xmlFile);
+
+                if ($xmlFile === 'xl/worksheets/sheet1.xml') {
+                    $this->assertStringContainsString('Beras & Gula', $document->textContent);
+                }
+            }
+        } finally {
+            $archive->close();
+
+            if (is_file($filePath)) {
+                unlink($filePath);
+            }
+        }
     }
 
     private function createOwner(): User
