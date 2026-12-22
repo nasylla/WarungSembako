@@ -82,7 +82,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .profile-avatar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .profile-menu-panel { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; display: grid; gap: 9px; min-width: 170px; padding: 13px 15px; border: 1px solid #e3e9e1; border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(35, 75, 56, .12); color: #59645b; font-size: 13px; }
 .profile-menu-panel form { margin: 0; }
-.profile-menu-name { overflow: hidden; color: #263d30; font-weight: 700; text-overflow: ellipsis; }
+.profile-name-link { min-width: 0; max-width: 180px; overflow: hidden; color: inherit; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .store-account form { margin: 0; }
 .link-button { padding: 0; border: 0; background: none; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; }
 .cart-link { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 42px; min-height: 42px; justify-content: center; padding: 7px; border: 1px solid #e0e7de; border-radius: 50%; background: #fff; color: var(--green); font-size: 12px; font-weight: 700; }
@@ -493,6 +493,12 @@ a.footer-contact-link:hover { color: var(--green); }
 .payment-instructions { margin: 12px 0; padding: 12px; border-radius: 9px; background: #f6f7f0; color: #53614f; font-size: 10px; }
 .payment-instructions strong { color: var(--green); font-size: 11px; }
 .payment-instructions p { margin: 5px 0 0; }
+.order-payment-instructions { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.order-payment-instructions form { margin-top: 5px; }
+.order-payment-instructions .qris-url-field { width: 100%; text-align: left; }
+.order-payment-instructions .qris-url-field textarea { min-height: 58px; font-size: 9px; }
+.qris-copy-feedback { margin: 0; color: var(--green); font-size: 10px; }
+.midtrans-qris-image { width: min(100%, 300px); border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .payment-instructions[hidden] { display: none; }
 .checkout-submit { margin-top: 9px; }
 .order-stepper { margin-top: 16px; }
@@ -683,6 +689,7 @@ a.footer-contact-link:hover { color: var(--green); }
     .profile-button { min-height: 36px; gap: 6px; padding: 4px 9px 4px 5px; font-size: 11px; }
     .profile-avatar { width: 27px; height: 27px; flex-basis: 27px; }
     .profile-avatar svg { width: 16px; height: 16px; }
+    .profile-name-link { max-width: 110px; }
     .cart-link-label { display: none; }
     .store-main { width: min(100% - 30px, 600px); margin-top: 20px; }
     .store-notice { width: min(100% - 30px, 600px); }
@@ -812,6 +819,7 @@ a.footer-contact-link:hover { color: var(--green); }
     .store-nav-inner { width: calc(100% - 22px); }
     .store-account { gap: 7px; }
     .profile-button { gap: 4px; padding-right: 6px; font-size: 9px; }
+    .profile-name-link { max-width: 68px; }
     .store-main { width: calc(100% - 22px); }
     .site-footer-inner { width: calc(100% - 22px); }
     .hero-copy { padding-right: 17px; padding-left: 17px; }

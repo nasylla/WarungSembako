@@ -81,6 +81,10 @@ class PesananController extends Controller
             return redirect()->back()->withErrors(['pembayaran' => 'Konfirmasi manual hanya diperlukan untuk pembayaran QRIS.']);
         }
 
+        if (filled($payment->midtrans_order_id)) {
+            return redirect()->back()->withErrors(['pembayaran' => 'Pembayaran QRIS Midtrans hanya dapat dikonfirmasi melalui notifikasi terverifikasi.']);
+        }
+
         DB::transaction(function () use ($payment): void {
             $lockedPayment = Pembayaran::whereKey($payment->getKey())->lockForUpdate()->firstOrFail();
             $lockedPayment->status_pembayaran = 'dibayar';

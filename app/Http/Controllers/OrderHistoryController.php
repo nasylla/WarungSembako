@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
+use App\Services\MidtransPaymentService;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -26,5 +30,83 @@ class OrderHistoryController extends Controller
             ->firstOrFail();
 
         return view('pembeli.orders.show', ['order' => $order]);
+    }
+
+    public function paymentStatus(
+        Request $request,
+        Pesanan $pesanan,
+        MidtransPaymentService $midtrans,
+    ): JsonResponse {
+        $order = Pesanan::with('pembayaran')
+            ->where('id_pesanan', $pesanan->getKey())
+            ->where('id_users', $request->user()->getAuthIdentifier())
+            ->firstOrFail();
+        $payment = $order->pembayaran;
+
+        if (! $payment || $payment->metode_pembayaran !== 'qris') {
+            abort(404);
+        }
+
+        if ($payment->status_pembayaran === 'belum_dibayar') {
+            try {
+                $midtrans->refreshPendingQrisPayment($payment);
+                $payment->refresh();
+            } catch (Exception $exception) {
+                report($exception);
+
+                return response()->json([
+                    'status_pembayaran' => $payment->status_pembayaran,
+                    'status_pembayaran_label' => str($payment->status_pembayaran)->replace('_', ' ')->title()->toString(),
+                    'midtrans_transaction_id' => $payment->midtrans_transaction_id,
+                    'status_pesanan' => $order->status_pesanan,
+                    'message' => 'Status Midtrans belum dapat diverifikasi. Silakan coba kembali.',
+                ], 503);
+            }
+        }
+
+        return response()->json([
+            'status_pembayaran' => $payment->status_pembayaran,
+            'status_pembayaran_label' => str($payment->status_pembayaran)->replace('_', ' ')->title()->toString(),
+            'midtrans_transaction_id' => $payment->midtrans_transaction_id,
+            'status_pesanan' => $order->status_pesanan,
+        ]);
+    }
+
+    public function retryQris(
+        Request $request,
+        Pesanan $pesanan,
+        MidtransPaymentService $midtrans,
+    ): RedirectResponse {
+        $order = Pesanan::with('pembayaran')
+            ->where('id_pesanan', $pesanan->getKey())
+            ->where('id_users', $request->user()->getAuthIdentifier())
+            ->firstOrFail();
+        $payment = $order->pembayaran;
+
+        if (
+            ! $payment
+            || $payment->metode_pembayaran !== 'qris'
+            || $payment->status_pembayaran !== 'belum_dibayar'
+            || filled($payment->qris_url)
+            || blank($payment->midtrans_order_id)
+        ) {
+            return redirect()
+                ->route('pembeli.orders.show', $order)
+                ->withErrors(['pembayaran' => 'QRIS untuk pesanan ini tidak dapat dibuat ulang.']);
+        }
+
+        try {
+            $midtrans->createQrisTransaction($payment);
+        } catch (Exception $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('pembeli.orders.show', $order)
+                ->withErrors(['pembayaran' => 'QRIS belum berhasil disiapkan. Silakan coba kembali beberapa saat lagi.']);
+        }
+
+        return redirect()
+            ->route('pembeli.orders.show', $order)
+            ->with('status', 'QRIS berhasil disiapkan. Silakan selesaikan pembayaran.');
     }
 }

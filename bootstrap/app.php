@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/login');
+        $middleware->preventRequestForgery(except: [
+            'midtrans/notifications',
+        ]);
         $middleware->alias([
             'role' => EnsureRole::class,
         ]);

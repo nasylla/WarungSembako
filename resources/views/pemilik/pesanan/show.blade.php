@@ -34,7 +34,7 @@
                     <h3>Pembayaran</h3>
                     <div>Metode: {{ $order->pembayaran->metode_pembayaran === 'qris' ? 'QRIS' : 'Tunai Saat Ambil' }}</div>
                     <div>Status: {{ ucfirst(str_replace('_', ' ', $order->pembayaran->status_pembayaran)) }}</div>
-                    @if ($order->pembayaran->metode_pembayaran === 'qris' && $order->pembayaran->status_pembayaran !== 'dibayar')
+                    @if ($order->pembayaran->metode_pembayaran === 'qris' && $order->pembayaran->status_pembayaran !== 'dibayar' && blank($order->pembayaran->midtrans_order_id))
                         <form method="POST" action="{{ route('pemilik.pesanan.confirm-payment', $order) }}" style="margin-top:10px">@csrf<button class="admin-button" type="submit">Konfirmasi Pembayaran QRIS</button></form>
                     @endif
                 </div>

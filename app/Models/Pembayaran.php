@@ -19,6 +19,9 @@ class Pembayaran extends Model
         'status_pembayaran',
         'tanggal_pembayaran',
         'kode_qris',
+        'midtrans_order_id',
+        'midtrans_transaction_id',
+        'qris_url',
     ];
 
     public function pesanan(): BelongsTo

@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\MidtransApiClient;
 use App\Models\PengaturanToko;
+use App\Services\Midtrans\MidtransSdkClient;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(MidtransApiClient::class, MidtransSdkClient::class);
     }
 
     /**

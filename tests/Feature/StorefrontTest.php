@@ -57,6 +57,34 @@ class StorefrontTest extends TestCase
         $this->assertFileExists(public_path('images/logo-warungtri.png'));
     }
 
+    public function test_buyer_name_links_to_profile_across_storefront_pages(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory();
+        $product = $this->createProduct($category);
+        $profileNameLink = '<a class="profile-name-link" href="'.route('pembeli.profile.edit').'" title="'.$buyer->nama.'">'.$buyer->nama.'</a>';
+        $pages = [
+            route('pembeli.home'),
+            route('pembeli.catalog'),
+            route('pembeli.products.show', $product),
+            route('pembeli.cart'),
+            route('pembeli.checkout'),
+            route('pembeli.orders.index'),
+        ];
+
+        foreach ($pages as $page) {
+            $this->actingAs($buyer)
+                ->get($page)
+                ->assertOk()
+                ->assertSee($profileNameLink, false)
+                ->assertSee('aria-label="Buka menu akun"', false)
+                ->assertDontSee('profile-menu-name', false)
+                ->assertSee('class="profile-menu-link" href="'.route('pembeli.profile.edit').'">Profil &amp; Akun</a>', false)
+                ->assertSee('<form method="POST" action="'.route('logout').'">', false)
+                ->assertSee('>Keluar</button>', false);
+        }
+    }
+
     public function test_buyer_home_product_cards_use_the_async_cart_handler(): void
     {
         $buyer = $this->createBuyer();
@@ -313,7 +341,9 @@ class StorefrontTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Belanja Kebutuhan Pokok')
-            ->assertSee('Cari Produk');
+            ->assertSee('Cari Produk')
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertSee('Profil Pembeli');
 
         $this->get(route('pembeli.catalog'))->assertOk()->assertSee($product->nama_produk);
         $this->get(route('pembeli.products.show', $product))
@@ -504,7 +534,7 @@ class StorefrontTest extends TestCase
             ->assertSee('Rp 700')
             ->assertSee('Biaya layanan & kemasan')
             ->assertSee('Biaya pengiriman')
-            ->assertSee('Tunai di Warung')
+            ->assertSee('Tunai di Kasir')
             ->assertSee('aria-current="step"', false);
 
         $pickupNote = '<b>pilih telur</b> yang tidak retak.';
@@ -517,7 +547,7 @@ class StorefrontTest extends TestCase
 
         $order = Pesanan::where('id_users', $buyer->getKey())->firstOrFail();
         $response->assertRedirect(route('pembeli.orders.show', $order))
-            ->assertSessionHas('status', 'Pesanan berhasil dibuat. Silakan ambil langsung di warung.');
+            ->assertSessionHas('status', 'Pesanan berhasil dibuat. Silakan bayar tunai saat mengambil pesanan di warung.');
         $this->assertSame('700.00', number_format((float) $order->total_harga, 2, '.', ''));
         $this->assertSame('menunggu_diproses', $order->status_pesanan);
         $this->assertSame('Nama Pengambil', $order->nama_pengambil);
@@ -572,27 +602,36 @@ class StorefrontTest extends TestCase
         $this->assertSame(0, Pembayaran::count());
     }
 
-    public function test_qris_is_rejected_until_an_official_code_is_configured(): void
+    public function test_qris_is_selectable_but_checkout_rejects_it_until_midtrans_is_configured(): void
     {
         $buyer = $this->createBuyer();
         $category = $this->createCategory();
         $product = $this->createProduct($category, stock: 5);
 
-        config(['warungtri.payments.qris_code' => null]);
+        config([
+            'services.midtrans.server_key' => null,
+            'services.midtrans.client_key' => null,
+            'services.midtrans.signature_key' => null,
+        ]);
         $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 1]);
 
         $this->get(route('pembeli.checkout'))
             ->assertOk()
             ->assertSee('QRIS')
-            ->assertSee('aria-disabled="true"', false)
-            ->assertSee('kode QRIS resmi belum dikonfigurasi');
+            ->assertSee('<input type="radio" name="metode_pembayaran" value="tunai_saat_ambil"', false)
+            ->assertSee('<input type="radio" name="metode_pembayaran" value="qris" >', false)
+            ->assertSee('konfigurasi pembayaran belum lengkap');
 
-        $this->post(route('pembeli.checkout.store'), [
+        $this->from(route('pembeli.checkout'))->post(route('pembeli.checkout.store'), [
             'nama_pengambil' => $buyer->nama,
             'no_hp_pengambil' => $buyer->no_hp,
             'metode_pembayaran' => 'qris',
         ])
             ->assertSessionHasErrors('metode_pembayaran');
+
+        $this->get(route('pembeli.checkout'))
+            ->assertOk()
+            ->assertSee('value="qris" checked', false);
 
         $this->assertSame(0, Pesanan::count());
         $this->assertSame(5, (int) $product->fresh()->stok);

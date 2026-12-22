@@ -11,6 +11,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BuyerProfileController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,8 @@ Route::post('/pemilik/login', [AuthController::class, 'loginOwner'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+Route::post('/midtrans/notifications', MidtransNotificationController::class)
+    ->name('midtrans.notifications');
 
 Route::middleware(['auth', 'role:pembeli'])
     ->group(function (): void {
@@ -55,6 +58,10 @@ Route::middleware(['auth', 'role:pembeli'])
 
         Route::get('/riwayat-pesanan', [OrderHistoryController::class, 'index'])->name('pembeli.orders.index');
         Route::get('/riwayat-pesanan/{pesanan}', [OrderHistoryController::class, 'show'])->name('pembeli.orders.show');
+        Route::get('/riwayat-pesanan/{pesanan}/pembayaran/status', [OrderHistoryController::class, 'paymentStatus'])
+            ->name('pembeli.orders.payment-status');
+        Route::post('/riwayat-pesanan/{pesanan}/pembayaran/qris/ulang', [OrderHistoryController::class, 'retryQris'])
+            ->name('pembeli.orders.qris.retry');
     });
 
 Route::get('/katalog', [StorefrontController::class, 'catalog'])->name('pembeli.catalog');

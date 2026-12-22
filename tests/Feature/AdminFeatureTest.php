@@ -87,6 +87,39 @@ class AdminFeatureTest extends TestCase
         $this->assertNotNull($payment->fresh()->tanggal_pembayaran);
     }
 
+    public function test_owner_cannot_manually_confirm_midtrans_payment(): void
+    {
+        $owner = $this->createOwner();
+        $buyer = $this->createBuyer();
+        $order = Pesanan::create([
+            'id_users' => $buyer->getKey(),
+            'tanggal_pesanan' => now(),
+            'total_harga' => 50000,
+            'status_pesanan' => 'menunggu_diproses',
+        ]);
+        $payment = Pembayaran::create([
+            'id_pesanan' => $order->getKey(),
+            'metode_pembayaran' => 'qris',
+            'status_pembayaran' => 'belum_dibayar',
+            'tanggal_pembayaran' => null,
+            'midtrans_order_id' => 'WS-'.$order->getKey(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('pemilik.pesanan.show', $order))
+            ->assertOk()
+            ->assertDontSee('Konfirmasi Pembayaran QRIS');
+
+        $this->actingAs($owner)
+            ->post(route('pemilik.pesanan.confirm-payment', $order))
+            ->assertSessionHasErrors([
+                'pembayaran' => 'Pembayaran QRIS Midtrans hanya dapat dikonfirmasi melalui notifikasi terverifikasi.',
+            ]);
+
+        $this->assertSame('belum_dibayar', $payment->fresh()->status_pembayaran);
+        $this->assertNull($payment->fresh()->tanggal_pembayaran);
+    }
+
     public function test_owner_can_view_report_and_update_profile(): void
     {
         $owner = $this->createOwner();

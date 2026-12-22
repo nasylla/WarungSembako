@@ -9,7 +9,9 @@ use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\RiwayatStok;
+use App\Services\MidtransPaymentService;
 use App\Support\Money;
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function create(Request $request): View
+    public function create(Request $request, MidtransPaymentService $midtrans): View
     {
         $cart = Keranjang::with('detailKeranjang.produk.kategori')
             ->where('id_users', $request->user()->getAuthIdentifier())
@@ -27,16 +29,16 @@ class CheckoutController extends Controller
 
         return view('pembeli.checkout.create', [
             'cart' => $cart,
-            'qrisEnabled' => filled(config('warungtri.payments.qris_code')),
+            'qrisEnabled' => $midtrans->isConfigured(),
             'pickup' => config('warungtri.pickup'),
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, MidtransPaymentService $midtrans): RedirectResponse
     {
         $availableMethods = ['tunai_saat_ambil'];
 
-        if (filled(config('warungtri.payments.qris_code'))) {
+        if ($midtrans->isConfigured()) {
             $availableMethods[] = 'qris';
         }
 
@@ -106,6 +108,15 @@ class CheckoutController extends Controller
                 $totalCents += $subtotalCents;
             }
 
+            if (
+                $validated['metode_pembayaran'] === 'qris'
+                && ($totalCents <= 0 || $totalCents % 100 !== 0)
+            ) {
+                throw ValidationException::withMessages([
+                    'metode_pembayaran' => 'Pembayaran QRIS harus memiliki total positif dalam kelipatan rupiah penuh.',
+                ]);
+            }
+
             $order = Pesanan::create([
                 'id_users' => $userId,
                 'tanggal_pesanan' => now(),
@@ -144,23 +155,40 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            Pembayaran::create([
+            $payment = Pembayaran::create([
                 'id_pesanan' => $order->getKey(),
                 'metode_pembayaran' => $validated['metode_pembayaran'],
                 'status_pembayaran' => 'belum_dibayar',
                 'tanggal_pembayaran' => null,
-                'kode_qris' => $validated['metode_pembayaran'] === 'qris'
-                    ? config('warungtri.payments.qris_code')
+                'kode_qris' => null,
+                'midtrans_order_id' => $validated['metode_pembayaran'] === 'qris'
+                    ? 'WS-'.$order->getKey()
                     : null,
             ]);
 
             DetailKeranjang::where('id_keranjang', $cart->getKey())->delete();
 
-            return $order;
+            return $order->setRelation('pembayaran', $payment);
         });
+
+        if ($order->pembayaran?->metode_pembayaran === 'qris') {
+            try {
+                $midtrans->createQrisTransaction($order->pembayaran);
+            } catch (Exception $exception) {
+                report($exception);
+
+                return redirect()
+                    ->route('pembeli.orders.show', $order)
+                    ->withErrors(['pembayaran' => 'Pesanan sudah dibuat, tetapi QRIS belum berhasil disiapkan. Coba buat ulang QR dari detail pesanan.']);
+            }
+
+            return redirect()
+                ->route('pembeli.orders.show', $order)
+                ->with('status', 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran melalui QRIS.');
+        }
 
         return redirect()
             ->route('pembeli.orders.show', $order)
-            ->with('status', 'Pesanan berhasil dibuat. Silahkan ambil langsung di warung.');
+            ->with('status', 'Pesanan berhasil dibuat. Silakan bayar tunai saat mengambil pesanan di warung.');
     }
 }

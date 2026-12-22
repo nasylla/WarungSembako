@@ -42,22 +42,21 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
                         <span class="cart-count">{{ $cartItemCount }}</span>
                     </a>
-                    <details class="profile-menu">
-                        <summary class="profile-button">
-                            <span class="profile-avatar">
+                    <div class="profile-button">
+                        <details class="profile-menu">
+                            <summary class="profile-avatar" aria-label="Buka menu akun">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
-                            </span>
-                            <span>Profil Pembeli</span>
-                        </summary>
-                        <div class="profile-menu-panel">
-                            <span class="profile-menu-name">{{ $buyer->nama }}</span>
-                            <a class="profile-menu-link" href="{{ route('pembeli.profile.edit') }}">Profil &amp; Akun</a>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button class="link-button" type="submit">Keluar</button>
-                            </form>
-                        </div>
-                    </details>
+                            </summary>
+                            <div class="profile-menu-panel">
+                                <a class="profile-menu-link" href="{{ route('pembeli.profile.edit') }}">Profil &amp; Akun</a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button class="link-button" type="submit">Keluar</button>
+                                </form>
+                            </div>
+                        </details>
+                        <a class="profile-name-link" href="{{ route('pembeli.profile.edit') }}" title="{{ $buyer->nama }}">{{ $buyer->nama }}</a>
+                    </div>
                 </div>
             @elseif (auth()->check() && auth()->user()->role === 'pemilik')
                 <div class="store-account">

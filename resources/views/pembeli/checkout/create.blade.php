@@ -154,26 +154,24 @@
                                 <label class="payment-option">
                                     <input type="radio" name="metode_pembayaran" value="tunai_saat_ambil" @checked(! $qrisEnabled || old('metode_pembayaran', 'tunai_saat_ambil') !== 'qris') required>
                                     <span class="payment-option-icon" aria-hidden="true">&#9636;</span>
-                                    <span><strong>Tunai di Warung</strong><small>Bayar langsung saat mengambil pesanan.</small></span>
+                                    <span><strong>Tunai di Kasir</strong><small>Bayar langsung saat mengambil pesanan.</small></span>
                                 </label>
-                                @if ($qrisEnabled)
-                                    <label class="payment-option">
-                                        <input type="radio" name="metode_pembayaran" value="qris" @checked(old('metode_pembayaran') === 'qris')>
-                                        <span class="payment-option-icon" aria-hidden="true">&#9646;</span>
-                                        <span><strong>QRIS</strong><small>Gunakan kode QRIS resmi Warung Tri.</small></span>
-                                    </label>
-                                    <div class="payment-instructions" data-payment-instructions="qris" hidden>
-                                        <strong>Pembayaran QRIS</strong>
-                                        <p>Bayar menggunakan kode QRIS resmi berikut, lalu tunjukkan bukti pembayaran kepada petugas warung.</p>
-                                        <pre class="qris-code">{{ config('warungtri.payments.qris_code') }}</pre>
-                                    </div>
-                                @else
-                                    <div class="payment-option payment-option-disabled" aria-disabled="true">
-                                        <span class="payment-disabled-radio" aria-hidden="true"></span>
-                                        <span class="payment-option-icon" aria-hidden="true">&#9646;</span>
-                                        <span><strong>QRIS</strong><small>Belum tersedia karena kode QRIS resmi belum dikonfigurasi.</small></span>
-                                    </div>
-                                @endif
+                                <label class="payment-option">
+                                    <input type="radio" name="metode_pembayaran" value="qris" @checked(old('metode_pembayaran') === 'qris')>
+                                    <span class="payment-option-icon" aria-hidden="true">&#9646;</span>
+                                    <span>
+                                        <strong>QRIS</strong>
+                                        <small>{{ $qrisEnabled ? 'Bayar menggunakan QR dinamis sesuai total pesanan.' : 'Pilihan dapat dipilih, tetapi belum dapat diproses karena konfigurasi pembayaran belum lengkap.' }}</small>
+                                    </span>
+                                </label>
+                                <div class="payment-instructions" data-payment-instructions="qris" hidden>
+                                    <strong>Pembayaran QRIS</strong>
+                                    @if ($qrisEnabled)
+                                        <p>QRIS dinamis akan dibuat setelah pesanan berhasil disimpan. Status pembayaran diperbarui otomatis setelah pembayaran terverifikasi.</p>
+                                    @else
+                                        <p>QRIS belum dapat diproses sampai konfigurasi pembayaran tersedia. Tunai di Kasir tetap dapat dipilih untuk membuat pesanan.</p>
+                                    @endif
+                                </div>
                             </fieldset>
                             <div class="payment-instructions" data-payment-instructions="tunai_saat_ambil">
                                 <strong>Instruksi pembayaran</strong>
