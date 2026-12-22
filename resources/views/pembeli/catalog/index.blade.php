@@ -168,7 +168,7 @@
                     </div>
                     <div class="catalog-pagination-footer">
                         <span>Menampilkan {{ $products->firstItem() }}–{{ $products->lastItem() }} dari {{ $products->total() }} produk</span>
-                        <div class="pagination-wrap">{{ $products->links() }}</div>
+                        <div class="pagination-wrap">{{ $products->links('vendor.pagination.storefront') }}</div>
                     </div>
                 @else
                     <div class="empty-state catalog-empty-state">

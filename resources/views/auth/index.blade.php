@@ -4,45 +4,15 @@
     $activeTab = old('_form_tab', request('tab', 'login'));
     $activeTab = in_array($activeTab, ['login', 'register'], true) ? $activeTab : 'login';
     $pickup = config('warungtri.pickup');
-    $currentUser = auth()->user();
-    $profileLabel = $currentUser?->role === 'pembeli' ? $currentUser->nama : 'Profil Pembeli';
 @endphp
 
 @section('title', $activeTab === 'login' ? 'Masuk Pembeli - WARUNGTRI' : 'Daftar Akun Pembeli - WARUNGTRI')
 
+@section('hide-footer', 'true')
+
 @section('content')
 
     <main class="buyer-auth-page" data-buyer-auth data-active-tab="{{ $activeTab }}">
-        <div class="buyer-announcement">
-            <span aria-hidden="true">▣</span>
-            Pesan sembako daring, ambil langsung di Warung Tri. Praktis dan bebas antre!
-        </div>
-
-        <header class="buyer-header">
-            <div class="buyer-brand">
-                <img src="{{ asset('images/logo-warungtri.png') }}" alt="">
-                <span>WARUNGTRI<small>SEMBAKO &amp;<br>KEBUTUHAN POKOK</small></span>
-            </div>
-
-            <nav class="buyer-navigation" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}">Beranda</a>
-                <a href="{{ route('pembeli.catalog') }}">Katalog Produk</a>
-                <a href="{{ route('pembeli.orders.index') }}">Riwayat Pesanan</a>
-            </nav>
-
-            <div class="buyer-header-actions">
-                <a class="buyer-cart-link" href="{{ route('pembeli.cart') }}" aria-label="Keranjang belanja">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.5L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
-                </a>
-                <div class="buyer-account-link" role="group" aria-label="Profil Pembeli">
-                    <span class="buyer-account-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
-                    </span>
-                    <span>{{ $profileLabel }}</span>
-                </div>
-            </div>
-        </header>
-
         <div class="buyer-auth-content">
             <aside class="buyer-story-panel">
                 <section class="buyer-story buyer-story-login">
