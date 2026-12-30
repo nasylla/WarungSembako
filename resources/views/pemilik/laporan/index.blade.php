@@ -6,11 +6,11 @@
 
 @section('content')
     <section class="admin-page-heading">
-        <div><p>Ringkasan Periode</p><h2>Laporan Penjualan &amp; Omzet</h2><span>Pilih periode untuk melihat transaksi, produk terjual, dan status pembayaran.</span></div>
+        <div><p>Ringkasan Periode</p><h2>Laporan Penjualan</h2><span>Pilih periode untuk melihat transaksi, produk terjual, dan status pembayaran.</span></div>
         <a class="admin-button" href="{{ route('pemilik.laporan.export', ['mulai' => $startDate, 'akhir' => $endDate]) }}">Unduh Excel</a>
     </section>
 
-    <section class="admin-panel" style="margin-bottom:16px">
+    <section class="admin-panel admin-section-spacing">
         <div class="admin-toolbar">
             <form method="GET" action="{{ route('pemilik.laporan.index') }}">
                 <div class="admin-field"><label for="mulai">Tanggal mulai</label><input id="mulai" name="mulai" type="date" value="{{ $startDate }}"></div>

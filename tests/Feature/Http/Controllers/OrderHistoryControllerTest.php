@@ -31,10 +31,10 @@ class OrderHistoryControllerTest extends TestCase
         $this->mock(MidtransApiClient::class, function (MockInterface $mock) use ($payment, $qrUrl): void {
             $mock->shouldReceive('chargeQris')
                 ->once()
-                ->with($payment->midtrans_order_id, 10000)
-                ->andReturn((object) [
+                ->withArgs(fn (string $orderId, int $amount): bool => $orderId !== $payment->midtrans_order_id && $amount === 10000)
+                ->andReturnUsing(fn (string $orderId, int $amount): object => (object) [
                     'status_code' => '201',
-                    'order_id' => $payment->midtrans_order_id,
+                    'order_id' => $orderId,
                     'transaction_id' => 'midtrans-tx-retry',
                     'payment_type' => 'gopay',
                     'transaction_status' => 'pending',

@@ -16,22 +16,24 @@
         <div class="buyer-auth-content">
             <aside class="buyer-story-panel">
                 <section class="buyer-story buyer-story-login">
-                    <span class="buyer-story-badge">◉ Akses Pelanggan Setia WARUNGTRI</span>
-                    <h1>Belanja Sembako Lebih Hemat Waktu.</h1>
-                    <p class="buyer-story-intro">Pesan beras, minyak, telur, dan bumbu dapur dari rumah. Ambil belanjaan segar Anda di warung tanpa perlu antre di kasir.</p>
+                    <span class="buyer-story-badge">Masuk atau daftar akun pembeli</span>
+                    <h1>Pesan sembako dari rumah</h1>
+                    <p class="buyer-story-intro">Pilih kebutuhan sembako, buat pesanan, lalu ambil pesanan di Warung Tri.</p>
 
                     <div class="buyer-benefits">
                         <article>
-                            <span class="buyer-benefit-icon" aria-hidden="true">♧</span>
-                            <div><h2>Pesanan Siap Tanpa Antre</h2><p>Barang belanjaan sudah disiapkan rapi saat Anda tiba di warung.</p></div>
+                            <span class="buyer-benefit-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 7h16l-2 12H6L4 7Z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+                            </span>
+                            <div><h2>Pesanan disiapkan</h2><p>Pesanan diproses sebelum Anda datang ke warung.</p></div>
                         </article>
                         <article>
-                            <span class="buyer-benefit-icon" aria-hidden="true">▤</span>
-                            <div><h2>Riwayat &amp; Nota Digital Rapi</h2><p>Rekap pengeluaran belanja sembako keluarga tercatat transparan.</p></div>
+                            <span class="buyer-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M7 11h10M7 15h7"/></svg></span>
+                            <div><h2>Lihat riwayat pesanan</h2><p>Detail pesanan dan pembayarannya tersimpan di akun.</p></div>
                         </article>
                         <article>
-                            <span class="buyer-benefit-icon" aria-hidden="true">▣</span>
-                            <div><h2>Stok Real-Time Terjamin</h2><p>Jaminan ketersediaan kebutuhan pokok dengan kualitas terjaga.</p></div>
+                            <span class="buyer-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16l-2 12H6L4 7Z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg></span>
+                            <div><h2>Stok dapat dilihat</h2><p>Informasi stok pada produk diperbarui dari data warung.</p></div>
                         </article>
                     </div>
 
@@ -41,7 +43,7 @@
                             <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
                         </span>
                         <div class="buyer-pickup-copy">
-                            <strong>TITIK AMBIL MANDIRI</strong>
+                            <strong>TITIK PENGAMBILAN</strong>
                             <small>{{ $pickup['address'] }}</small>
                         </div>
                     </div>
@@ -71,7 +73,7 @@
 
                 <div class="buyer-form-heading">
                     <h2 data-form-heading>{{ $activeTab === 'login' ? 'Masuk Pembeli' : 'Daftar Akun Pembeli' }}</h2>
-                    <p data-form-description>{{ $activeTab === 'login' ? 'Masuk ke akun WARUNGTRI Anda untuk kemudahan memesan sembako dan ambil belanjaan langsung tanpa antre di warung.' : 'Daftar ke akun WARUNGTRI Anda untuk kemudahan memesan sembako dan ambil belanjaan langsung tanpa antre di warung.' }}</p>
+                    <p data-form-description>{{ $activeTab === 'login' ? 'Masuk untuk melihat pesanan dan mengelola profil.' : 'Buat akun untuk mulai memesan sembako.' }}</p>
                 </div>
 
                 <form id="login-form" class="buyer-auth-form" method="POST" action="{{ route('login.store') }}" data-auth-form="login" @if ($activeTab !== 'login') hidden @endif>
@@ -79,8 +81,8 @@
                     <input type="hidden" name="_form_tab" value="login">
 
                     <div class="buyer-info-banner" data-info-banner="login" @if ($activeTab !== 'login') hidden @endif>
-                        <span aria-hidden="true">ⓘ</span>
-                        <p>Pastikan data masuk sesuai dengan akun pembeli Anda.</p>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                        <p>Gunakan email dan kata sandi akun pembeli Anda.</p>
                     </div>
 
                     <div class="buyer-field">
@@ -104,12 +106,12 @@
                         @error('password') <small class="buyer-field-error">{{ $message }}</small> @enderror
                     </div>
 
-                    <button class="buyer-submit" type="submit">Masuk ke Akun Pembeli <span aria-hidden="true">→</span></button>
+                    <button class="buyer-submit" type="submit">Masuk ke Akun Pembeli <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg></button>
 
-                    <div class="buyer-divider"><span>ATAU DAFTAR SEBAGAI PELANGGAN BARU</span></div>
+                    <div class="buyer-divider"><span>DAFTAR SEBAGAI PEMBELI BARU</span></div>
                     <div class="buyer-register-prompt">
                         <p><strong>Belum punya akun WARUNGTRI?</strong><span>Daftar sekarang hanya butuh 1 menit dan langsung bisa pesan sembako.</span></p>
-                        <a href="{{ route('login', ['tab' => 'register']) }}" data-auth-switch="register">Daftar akun baru <span aria-hidden="true">→</span></a>
+                        <a href="{{ route('login', ['tab' => 'register']) }}" data-auth-switch="register">Daftar akun baru <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg></a>
                     </div>
                 </form>
 
@@ -118,8 +120,8 @@
                     <input type="hidden" name="_form_tab" value="register">
 
                     <div class="buyer-info-banner buyer-info-register" data-info-banner="register" @if ($activeTab !== 'register') hidden @endif>
-                        <span aria-hidden="true">▣</span>
-                        <p><strong>Informasi Pesanan &amp; Pengambilan Mandiri</strong><br>Pastikan nomor WhatsApp aktif untuk menerima informasi pesanan dan pengambilan.</p>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M7 11h10M7 15h7"/></svg>
+                        <p><strong>Informasi pesanan dan pengambilan</strong><br>Gunakan nomor WhatsApp yang aktif agar dapat dihubungi mengenai pesanan.</p>
                     </div>
 
                     <div class="buyer-register-fields">
@@ -127,7 +129,7 @@
                             <label for="buyer-register-name">Nama lengkap <b>*</b></label>
                             <span class="buyer-input-wrap">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
-                                <input id="buyer-register-name" type="text" name="nama" value="{{ old('nama') }}" placeholder="Sesuai KTP / Tanda Pengenal" maxlength="100" autocomplete="name" required>
+                                <input id="buyer-register-name" type="text" name="nama" value="{{ old('nama') }}" placeholder="Contoh: Budi Santoso" maxlength="100" autocomplete="name" required>
                             </span>
                             @error('nama') <small class="buyer-field-error">{{ $message }}</small> @enderror
                             <small class="buyer-field-hint">Digunakan sebagai nama saat mencocokkan pesanan.</small>
@@ -177,11 +179,9 @@
                         </div>
                     </div>
 
-                    <button class="buyer-submit" type="submit"><span aria-hidden="true">♙</span> Daftar Akun Sekarang</button>
+                    <button class="buyer-submit" type="submit">Daftar Akun</button>
                     <div class="buyer-registration-security">
-                        <span aria-hidden="true">♙</span>
                         <p>Data akun digunakan untuk mengakses layanan WARUNGTRI.</p>
-                        <span class="buyer-security-tag">Peduli Warga</span>
                     </div>
                 </form>
             </section>
@@ -209,8 +209,8 @@
                 switchCopy.hidden = tab !== 'register';
                 heading.textContent = tab === 'login' ? 'Masuk Pembeli' : 'Daftar Akun Pembeli';
                 description.textContent = tab === 'login'
-                    ? 'Masuk ke akun WARUNGTRI Anda untuk kemudahan memesan sembako dan ambil belanjaan langsung tanpa antre di warung.'
-                    : 'Daftar ke akun WARUNGTRI Anda untuk kemudahan memesan sembako dan ambil belanjaan langsung tanpa antre di warung.';
+                    ? 'Masuk untuk melihat pesanan dan mengelola profil.'
+                    : 'Buat akun untuk mulai memesan sembako.';
                 document.title = tab === 'login' ? 'Masuk Pembeli - WARUNGTRI' : 'Daftar Akun Pembeli - WARUNGTRI';
             };
 

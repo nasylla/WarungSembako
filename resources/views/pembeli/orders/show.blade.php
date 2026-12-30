@@ -76,8 +76,8 @@
                     role="status"
                     @if ($payment->status_pembayaran !== 'dibayar') hidden @endif
                 >
-                    <strong>Pembayaran Berhasil!</strong>
-                    <p>Pesanan ini sudah dibayar dan statusnya telah tercatat.</p>
+                    <strong>Pembayaran berhasil</strong>
+                    <p>Pembayaran pesanan telah tercatat.</p>
                 </div>
                 <p class="payment-instructions" data-qris-polling-feedback role="status" hidden></p>
                 @if ($payment->status_pembayaran === 'belum_dibayar' && $payment->qris_url)
@@ -92,11 +92,11 @@
                     </div>
                 @elseif ($payment->status_pembayaran === 'belum_dibayar')
                     <div class="payment-instructions order-payment-instructions" data-pending-qris>
-                        <strong>QRIS belum tersedia</strong>
-                        <p>Pesanan sudah dibuat, tetapi QRIS belum berhasil disiapkan. Coba buat QR kembali.</p>
+                        <strong>QRIS belum dapat dibuat</strong>
+                        <p>Pesanan sudah dibuat, tetapi QRIS belum tersedia. Anda dapat mencoba membuat QRIS kembali.</p>
                         <form method="POST" action="{{ route('pembeli.orders.qris.retry', $order) }}">
                             @csrf
-                            <button class="button button-primary" type="submit">Coba Buat QRIS</button>
+                            <button class="button button-primary" type="submit">Buat QRIS ulang</button>
                         </form>
                     </div>
                 @endif
@@ -141,7 +141,7 @@
                     const qrisUrl = qrisImage.getAttribute('src');
 
                     if (!qrisUrl) {
-                        copyQrisUrlFeedback.textContent = 'URL QRIS tidak tersedia.';
+                        copyQrisUrlFeedback.textContent = 'URL QRIS belum tersedia.';
                         copyQrisUrlFeedback.hidden = false;
 
                         return;
@@ -173,7 +173,7 @@
 
                     copyQrisUrlFeedback.textContent = copySucceeded
                         ? 'URL QRIS berhasil disalin.'
-                        : 'URL QRIS gagal disalin. Silakan coba kembali.';
+                        : 'URL QRIS belum berhasil disalin. Coba lagi.';
                     copyQrisUrlFeedback.hidden = false;
                 });
             }

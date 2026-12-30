@@ -50,7 +50,7 @@
                     const validationMessage = errors.find((message) => typeof message === 'string');
                     const errorMessage = validationMessage
                         ?? (typeof responseData.message === 'string' ? responseData.message : null)
-                        ?? 'Produk belum berhasil ditambahkan. Silakan coba kembali.';
+                        ?? 'Produk belum dapat ditambahkan. Coba lagi.';
 
                     showFeedback(errorMessage, 'error');
 
@@ -70,7 +70,7 @@
                 showFeedback(responseData.message, 'success');
             } catch (error) {
                 console.error('Gagal menambahkan produk ke keranjang.', error);
-                showFeedback('Produk belum berhasil ditambahkan. Periksa koneksi Anda dan coba kembali.', 'error');
+                showFeedback('Produk belum dapat ditambahkan. Periksa koneksi Anda dan coba lagi.', 'error');
             } finally {
                 submitter.disabled = wasDisabled;
                 form.removeAttribute('aria-busy');

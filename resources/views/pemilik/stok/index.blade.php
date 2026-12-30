@@ -5,14 +5,66 @@
 @section('header', 'Pengelolaan Stok & Mutasi')
 
 @section('content')
+    @php
+        $mutatingProduct = request()->filled('mutasi')
+            ? $products->first(fn ($product) => (string) $product->getKey() === (string) request()->query('mutasi'))
+            : null;
+    @endphp
+
     <section class="admin-page-heading">
         <div>
             <p>Inventaris Sembako</p>
-            <h2>Pengelolaan Stok &amp; Mutasi</h2>
-            <span>Catat stok masuk, keluar, dan penyesuaian melalui riwayat stok yang tersimpan.</span>
+            <h2>Stok &amp; Mutasi</h2>
+            <span>Catat stok masuk, stok keluar, atau penyesuaian jumlah.</span>
         </div>
     </section>
 
+    @if ($mutatingProduct)
+        <section class="admin-action-layout">
+            <article class="admin-form-card admin-action-form">
+                <div class="admin-profile-card-heading">
+                    <div>
+                        <h3>Mutasi Stok</h3>
+                        <p>{{ $mutatingProduct->nama_produk }} · Stok saat ini {{ $mutatingProduct->stok }} {{ $mutatingProduct->satuan ?: 'satuan' }}</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('pemilik.stok.mutate', $mutatingProduct) }}">
+                    @csrf
+                    <div class="admin-form-fields">
+                        <div class="admin-field">
+                            <label for="jenis_perubahan">Jenis Mutasi</label>
+                            <select id="jenis_perubahan" name="jenis_perubahan" required>
+                                <option value="masuk">Stok masuk</option>
+                                <option value="keluar">Stok keluar</option>
+                                <option value="penyesuaian">Penyesuaian</option>
+                            </select>
+                            @error('jenis_perubahan')
+                                <small class="admin-field-error">{{ $message }}</small>
+                            @enderror
+                        </div>
+                        <div class="admin-field">
+                            <label for="jumlah">Jumlah</label>
+                            <input id="jumlah" name="jumlah" type="number" min="0" step="1" value="{{ old('jumlah') }}" required>
+                            @error('jumlah')
+                                <small class="admin-field-error">{{ $message }}</small>
+                            @enderror
+                        </div>
+                        <div class="admin-field admin-field-full">
+                            <label for="keterangan">Keterangan</label>
+                            <input id="keterangan" name="keterangan" type="text" maxlength="500" value="{{ old('keterangan', 'Mutasi stok '.$mutatingProduct->nama_produk) }}" required>
+                            @error('keterangan')
+                                <small class="admin-field-error">{{ $message }}</small>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="admin-actions admin-form-actions">
+                        <a class="admin-button admin-button-outline" href="{{ route('pemilik.stok.index') }}">Batal</a>
+                        <button class="admin-button" type="submit">Simpan Mutasi</button>
+                    </div>
+                </form>
+            </article>
+        </section>
+    @else
     <section class="admin-panel">
         <div class="admin-toolbar">
             <form method="GET" action="{{ route('pemilik.stok.index') }}">
@@ -51,31 +103,7 @@
                             <td class="{{ $product->stok === 0 ? 'admin-stock-empty' : ($product->stok <= 5 ? 'admin-stock-low' : '') }}">{{ $product->stok }} {{ $product->satuan ?: '' }}</td>
                             <td>{{ $product->stok === 0 ? 'Habis' : ($product->stok <= 5 ? 'Stok Menipis' : 'Tersedia') }}</td>
                             <td>
-                                <details>
-                                    <summary class="admin-button admin-button-small admin-button-outline">Buat Mutasi</summary>
-                                    <form method="POST" action="{{ route('pemilik.stok.mutate', $product) }}" style="margin-top:8px">
-                                        @csrf
-                                        <div class="admin-form-fields">
-                                            <div class="admin-field">
-                                                <label for="jenis-{{ $product->getKey() }}">Jenis</label>
-                                                <select id="jenis-{{ $product->getKey() }}" name="jenis_perubahan" required>
-                                                    <option value="masuk">Stok masuk</option>
-                                                    <option value="keluar">Stok keluar</option>
-                                                    <option value="penyesuaian">Penyesuaian</option>
-                                                </select>
-                                            </div>
-                                            <div class="admin-field">
-                                                <label for="jumlah-{{ $product->getKey() }}">Jumlah</label>
-                                                <input id="jumlah-{{ $product->getKey() }}" name="jumlah" type="number" min="0" step="1" required>
-                                            </div>
-                                            <div class="admin-field admin-field-full">
-                                                <label for="keterangan-{{ $product->getKey() }}">Keterangan</label>
-                                                <input id="keterangan-{{ $product->getKey() }}" name="keterangan" type="text" maxlength="500" value="Mutasi stok {{ $product->nama_produk }}" required>
-                                            </div>
-                                        </div>
-                                        <button class="admin-button admin-button-small" type="submit">Simpan Mutasi</button>
-                                    </form>
-                                </details>
+                                <a class="admin-button admin-button-small admin-button-outline" href="{{ route('pemilik.stok.index', ['mutasi' => $product->getKey()]) }}">Mutasi</a>
                             </td>
                         </tr>
                     @empty
@@ -84,10 +112,10 @@
                 </tbody>
             </table>
         </div>
-        <div class="admin-pagination">{{ $products->links() }}</div>
+        <div class="admin-pagination">{{ $products->links('vendor.pagination.storefront') }}</div>
     </section>
 
-    <section class="admin-form-card" style="margin-top:16px">
+    <section class="admin-form-card admin-section-spacing">
         <h3>Riwayat Perubahan Stok</h3>
         @if ($histories->isEmpty())
             <div class="admin-empty">Belum ada riwayat perubahan stok.</div>
@@ -103,4 +131,5 @@
             </div>
         @endif
     </section>
+    @endif
 @endsection

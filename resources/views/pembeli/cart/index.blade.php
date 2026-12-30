@@ -15,9 +15,9 @@
         </nav>
 
         <div class="page-intro">
-            <p class="section-kicker">Proses pemesanan mandiri</p>
+            <p class="section-kicker">Keranjang</p>
             <h1>Keranjang Belanja</h1>
-            <p>Periksa kembali pilihan dan jumlah produk sebelum melanjutkan.</p>
+            <p>Periksa produk dan jumlah sebelum membuat pesanan.</p>
         </div>
 
         @if ($items->isNotEmpty())
@@ -25,8 +25,8 @@
                 <section class="cart-items-panel" aria-label="Daftar belanjaan sembako">
                     <div class="cart-items-heading">
                         <div>
-                            <h2><span aria-hidden="true">&#9635;</span> Daftar Belanjaan Sembako</h2>
-                            <p>Pastikan jumlah dan ketersediaan produk sudah sesuai.</p>
+                            <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> Daftar Belanjaan Sembako</h2>
+                            <p>Periksa jumlah dan ketersediaan produk.</p>
                         </div>
                         <span class="cart-item-count">{{ $items->count() }} Macam Barang</span>
                     </div>
@@ -78,16 +78,16 @@
                     <div class="summary-row"><span>Subtotal produk</span><strong>Rp {{ number_format(\App\Support\Money::fromCents($totalCents), 0, ',', '.') }}</strong></div>
                     <div class="summary-row"><span>Pengambilan</span><strong>Langsung di warung</strong></div>
                     <div class="summary-total"><span>Total pembayaran</span><strong>Rp {{ number_format(\App\Support\Money::fromCents($totalCents), 0, ',', '.') }}</strong></div>
-                    <a class="button button-primary button-full" href="{{ route('pembeli.checkout') }}">Lanjut ke Checkout <span aria-hidden="true">&rarr;</span></a>
+                    <a class="button button-primary button-full" href="{{ route('pembeli.checkout') }}">Lanjut ke Checkout <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg></a>
                     <a class="text-link summary-back-link" href="{{ route('pembeli.catalog') }}">&larr; Lanjut Belanja</a>
-                    <p class="summary-note">Pesanan diambil langsung di Warung Tri. Total dikonfirmasi sebelum pesanan dibuat.</p>
+                    <p class="summary-note">Pesanan diambil langsung di Warung Tri.</p>
                 </aside>
             </div>
         @else
             <div class="empty-state">
-                <span class="empty-state-icon" aria-hidden="true">&#9635;</span>
-                <h2>Keranjang Anda masih kosong</h2>
-                <p>Jelajahi katalog untuk menambahkan kebutuhan harian.</p>
+                <span class="empty-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span>
+                <h2>Keranjang masih kosong</h2>
+                <p>Pilih produk dari katalog untuk menambah keranjang.</p>
                 <a class="button button-primary" href="{{ route('pembeli.catalog') }}">Lihat Katalog</a>
             </div>
         @endif

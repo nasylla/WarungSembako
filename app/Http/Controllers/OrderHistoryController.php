@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
 
 class OrderHistoryController extends Controller
 {
@@ -48,6 +49,16 @@ class OrderHistoryController extends Controller
         }
 
         if ($payment->status_pembayaran === 'belum_dibayar') {
+            if (blank($payment->midtrans_transaction_id)) {
+                return response()->json([
+                    'status_pembayaran' => $payment->status_pembayaran,
+                    'status_pembayaran_label' => str($payment->status_pembayaran)->replace('_', ' ')->title()->toString(),
+                    'midtrans_transaction_id' => null,
+                    'status_pesanan' => $order->status_pesanan,
+                    'message' => 'QRIS belum tersedia. Silakan buat QRIS ulang.',
+                ]);
+            }
+
             try {
                 $midtrans->refreshPendingQrisPayment($payment);
                 $payment->refresh();
@@ -94,6 +105,12 @@ class OrderHistoryController extends Controller
                 ->route('pembeli.orders.show', $order)
                 ->withErrors(['pembayaran' => 'QRIS untuk pesanan ini tidak dapat dibuat ulang.']);
         }
+
+        $retryOrderId = 'WS-'.$order->getKey().'-'.Str::upper(Str::random(10));
+        $payment->midtrans_order_id = $retryOrderId;
+        $payment->midtrans_transaction_id = null;
+        $payment->qris_url = null;
+        $payment->save();
 
         try {
             $midtrans->createQrisTransaction($payment);

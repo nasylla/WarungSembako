@@ -17,11 +17,11 @@ class AuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee(route('login'))
             ->assertDontSee(route('pemilik.login'))
-            ->assertSee('Belanja Kebutuhan Pokok')
-            ->assertSee('Cara Pemesanan')
-            ->assertSee('Titik Jemput Warung Tri')
+            ->assertSee('Belanja sembako')
+            ->assertSee('Cara Pesan')
+            ->assertSee('Titik pengambilan Warung Tri')
             ->assertSee('Katalog Produk')
-            ->assertSee('Masuk')
+            ->assertSee('Profil Pembeli')
             ->assertDontSee('Login Pemilik')
             ->assertDontSee('Kebutuhan harian, lebih dekat dengan Anda')
             ->assertSee('images/logo-warungtri.png');
@@ -37,9 +37,8 @@ class AuthenticationTest extends TestCase
             ->assertSee('Akun Pembeli')
             ->assertSee('Masuk')
             ->assertSee('Daftar')
-            ->assertSee('Lokasi & Titik Jemput')
-            ->assertSee('05.00–11.00 WIB')
-            ->assertSee('+62 889-8528-5404')
+            ->assertSee('TITIK PENGAMBILAN')
+            ->assertSee(config('warungtri.pickup.address'))
             ->assertSee('images/logo-warungtri.png')
             ->assertDontSee('Login Pemilik')
             ->assertDontSee('Pemilik warung');
@@ -50,7 +49,7 @@ class AuthenticationTest extends TestCase
         $this->get(route('pemilik.login'))
             ->assertOk()
             ->assertSee('Login Pemilik')
-            ->assertSee('Masuk sebagai pemilik')
+            ->assertSee('Masuk ke Dashboard')
             ->assertSee('images/logo-warungtri.png')
             ->assertDontSee('Daftar')
             ->assertDontSee('name="nama"')
@@ -191,7 +190,7 @@ class AuthenticationTest extends TestCase
         $this->actingAs($buyer)
             ->get(route('pembeli.home'))
             ->assertOk()
-            ->assertSee('Belanja Kebutuhan Pokok');
+            ->assertSee('Belanja sembako');
 
         $this->actingAs($buyer)->get(route('pemilik.dashboard'))->assertForbidden();
         $this->actingAs($buyer)->get(route('pembeli.catalog'))->assertOk();
@@ -200,7 +199,7 @@ class AuthenticationTest extends TestCase
         $this->actingAs($owner)
             ->get(route('pemilik.dashboard'))
             ->assertOk()
-            ->assertSee('Dashboard Pemilik');
+            ->assertSee('Ringkasan Warung');
 
         $this->actingAs($owner)->get(route('pembeli.home'))->assertForbidden();
         $this->actingAs($owner)->get(route('pembeli.cart'))->assertForbidden();

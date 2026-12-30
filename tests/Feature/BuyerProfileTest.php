@@ -60,6 +60,12 @@ class BuyerProfileTest extends TestCase
             ->assertSee($buyer->no_hp)
             ->assertSee(route('pembeli.profile.edit'))
             ->assertSee(route('pembeli.orders.index'))
+            ->assertSee('Akun Pembeli')
+            ->assertSee('Setelan Akun')
+            ->assertSee('Informasi Profil dan Kontak')
+            ->assertSee('Keamanan &amp; Kata Sandi', false)
+            ->assertSee('Pengambilan dan Pembayaran')
+            ->assertSee('Bantuan dan Kontak Warung')
             ->assertSee('https://wa.me/')
             ->assertSee(route('logout'))
             ->assertSee('name="current_password"', false)
@@ -77,6 +83,19 @@ class BuyerProfileTest extends TestCase
             ->assertOk()
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_account_menu_does_not_display_numeric_identity_as_the_buyer_name(): void
+    {
+        $buyer = $this->createUser(name: '3303144812050003');
+        $buyer->email = 'budi.santoso@example.test';
+        $buyer->save();
+
+        $this->actingAs($buyer)
+            ->get(route('pembeli.home'))
+            ->assertOk()
+            ->assertSee('Budi Santoso')
+            ->assertDontSee('3303144812050003');
     }
 
     public function test_buyer_can_update_profile_without_changing_role(): void
@@ -181,7 +200,7 @@ class BuyerProfileTest extends TestCase
             ->assertOk()
             ->assertSee('Pesanan Selesai')
             ->assertSee('Rp 12.500')
-            ->assertSee('Titik Ambil Favorit')
+            ->assertSee('Titik Pengambilan')
             ->assertSee(config('warungtri.pickup.address'));
     }
 

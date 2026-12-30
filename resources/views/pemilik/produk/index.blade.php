@@ -12,7 +12,7 @@
             <span>Kelola nama, kategori, harga, satuan, gambar, dan ketersediaan produk.</span>
         </div>
         <div class="admin-actions">
-            <a class="admin-button" href="{{ route('pemilik.produk.create') }}">+ Tambah Produk</a>
+            <a class="admin-button" href="{{ route('pemilik.produk.create') }}"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Tambah Produk</a>
         </div>
     </section>
 
@@ -92,6 +92,6 @@
                 </tbody>
             </table>
         </div>
-        <div class="admin-pagination">{{ $products->links() }}</div>
+        <div class="admin-pagination">{{ $products->links('vendor.pagination.storefront') }}</div>
     </section>
 @endsection

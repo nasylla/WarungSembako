@@ -30,18 +30,15 @@
             <section class="footer-shopping-column">
                 <h2>Jalur Cepat Belanja</h2>
                 <ul>
-                    <li><a href="{{ route('pembeli.catalog') }}">Katalog produk</a></li>
-                    <li><a href="{{ route('home') }}#cara-pemesanan">Cara pemesanan</a></li>
-                    <li><a href="{{ route('login') }}">Masuk sebagai pembeli</a></li>
+                    <li><a href="{{ route('home') }}">Beranda</a></li>
+                    <li><a href="{{ route('pembeli.catalog') }}">Katalog Produk</a></li>
+                    <li><a href="{{ route('home') }}#cara-pemesanan">Cara Pemesanan</a></li>
                 </ul>
             </section>
         </div>
 
-        <div class="site-footer-bottom{{ request()->routeIs('home', 'pembeli.home', 'pembeli.catalog') ? ' is-centered' : '' }}">
+        <div class="site-footer-bottom">
             <span>&copy; {{ date('Y') }} WARUNGTRI. Informasi lokasi dan layanan resmi WARUNGTRI.</span>
-            @unless (request()->routeIs('home', 'pembeli.home', 'pembeli.catalog'))
-                <a href="{{ $footerPickup['map_url'] }}" target="_blank" rel="noopener noreferrer">Lihat lokasi WARUNGTRI di Google Maps <span aria-hidden="true">&rarr;</span></a>
-            @endunless
         </div>
     </div>
 </footer>

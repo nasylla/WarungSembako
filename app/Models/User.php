@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -44,6 +45,25 @@ class User extends Authenticatable
             'password' => 'hashed',
             'notify_whatsapp_ready' => 'boolean',
         ];
+    }
+
+    public function getAccountDisplayNameAttribute(): string
+    {
+        $nickname = trim((string) $this->nama_panggilan);
+        if ($nickname !== '') {
+            return $nickname;
+        }
+
+        $name = trim((string) $this->nama);
+        if ($name !== '' && ! preg_match('/^\d{10,}$/', $name)) {
+            return $name;
+        }
+
+        $emailName = trim((string) Str::before($this->email, '@'));
+        $emailName = preg_replace('/[._-]+/', ' ', $emailName) ?? '';
+        $emailName = trim(Str::title($emailName));
+
+        return $emailName !== '' ? $emailName : 'Pembeli WARUNGTRI';
     }
 
     public function keranjang(): HasOne

@@ -65,7 +65,7 @@
                     @csrf
                     <div class="product-purchase-toolbar">
                         <div class="product-purchase-quantity">
-                            <label for="product-quantity">Atur Jumlah Pembelian</label>
+                            <label for="product-quantity">Jumlah</label>
                             <div class="product-quantity-control">
                                 <button type="button" data-quantity-step="-1" aria-label="Kurangi jumlah produk" @disabled($product->stok <= 0)>−</button>
                                 <input
@@ -83,7 +83,7 @@
                             </div>
                         </div>
                         <div class="product-purchase-total">
-                            <span>Total harga sementara</span>
+                            <span>Jumlah harga</span>
                             <output data-product-total aria-live="polite">Rp {{ number_format((float) $product->harga, 0, ',', '.') }}</output>
                         </div>
                     </div>
@@ -108,7 +108,7 @@
                 </form>
 
                 <aside class="product-pickup-note">
-                    <strong>Info pengambilan pesanan</strong>
+                    <strong>Pengambilan pesanan</strong>
                     <p>Pesanan diambil langsung di warung. Layanan pengantaran tidak tersedia.</p>
                     <a href="{{ $pickup['map_url'] }}" target="_blank" rel="noopener noreferrer">{{ $pickup['address'] }}</a>
                     <small>{{ $pickup['hours'] }}</small>
@@ -119,8 +119,8 @@
         <section class="store-section">
             <div class="section-heading">
                 <div>
-                    <p class="section-kicker">Pilihan yang berkaitan</p>
-                    <h2>Rekomendasi Produk Serupa</h2>
+                    <p class="section-kicker">Produk lain</p>
+                    <h2>Produk serupa</h2>
                 </div>
             </div>
             @if ($recommendations->isNotEmpty())

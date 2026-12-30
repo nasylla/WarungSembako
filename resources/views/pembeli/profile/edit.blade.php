@@ -11,9 +11,9 @@
 
         <header class="profile-page-heading">
             <div class="page-intro">
-                <p class="section-kicker">Area pelanggan terdaftar</p>
-                <h1>Pengaturan Akun &amp; Profil Pembeli</h1>
-                <p>Kelola informasi pribadi, pengambilan, dan keamanan akun belanja sembako Anda.</p>
+                <p class="section-kicker">Akun pembeli</p>
+                <h1>Profil &amp; Pengaturan</h1>
+                <p>Kelola informasi, titik pengambilan, dan kata sandi akun.</p>
             </div>
             <span class="profile-account-badge">Akun Pembeli WARUNGTRI</span>
         </header>
@@ -23,7 +23,7 @@
                 <section class="profile-identity">
                     <div class="profile-avatar-wrap">
                         @if ($user->profile_photo_path)
-                            <img class="profile-avatar profile-avatar-large profile-avatar-photo" src="{{ route('pembeli.profile.photo') }}" alt="Foto profil {{ $user->nama }}">
+                            <img class="profile-avatar profile-avatar-large profile-avatar-photo" src="{{ route('pembeli.profile.photo') }}" alt="Foto profil {{ $user->account_display_name }}">
                         @else
                             <span class="profile-avatar profile-avatar-large" aria-hidden="true">
                                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
@@ -40,7 +40,7 @@
                     </div>
 
                     <div class="profile-identity-copy">
-                        <h2>{{ $user->nama }}</h2>
+                        <h2>{{ $user->account_display_name }}</h2>
                         <p>{{ $user->nama_panggilan ? 'Panggilan: '.$user->nama_panggilan : 'Pembeli WARUNGTRI' }}</p>
                     </div>
 
@@ -79,19 +79,19 @@
                 <nav class="profile-side-nav" aria-label="Menu akun">
                     <a class="is-active" data-profile-nav href="#profile-details">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6.5 17a2.5 2.5 0 0 1 5 0M14 9h3M14 13h3M14 17h3"/></svg>
-                        <span>Data Pribadi &amp; Kontak</span><span aria-hidden="true">&rsaquo;</span>
+                        <span>Informasi Profil dan Kontak</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
                     </a>
                     <a data-profile-nav href="#profile-security">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
-                        <span>Keamanan &amp; Kata Sandi</span><span aria-hidden="true">&rsaquo;</span>
+                        <span>Keamanan &amp; Kata Sandi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
                     </a>
-                    <a href="{{ route('pembeli.orders.index') }}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
-                        <span>Riwayat Belanja Cepat</span><span aria-hidden="true">&rsaquo;</span>
+                    <a data-profile-nav href="#profile-preferences">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3m5 0h8M13 4v6M9 14v6"/></svg>
+                        <span>Pengambilan dan Pembayaran</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
                     </a>
                     <a data-profile-nav href="#profile-help">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.7 1.5c-1.1 1.2-2.2 1.5-2.2 3M12 17h.01"/></svg>
-                        <span>Bantuan &amp; Kontak Warung</span><span aria-hidden="true">&rsaquo;</span>
+                        <span>Bantuan &amp; Kontak Warung</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
                     </a>
                     <form method="POST" action="{{ route('logout') }}" class="profile-logout-form">
                         @csrf
@@ -101,22 +101,6 @@
                         </button>
                     </form>
                 </nav>
-
-                <section class="profile-help-card" id="profile-help" aria-labelledby="profile-help-title">
-                    <span class="profile-help-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M4 5h16v12h-9l-5 3v-3H4z"/><path d="M8 9h8M8 13h5"/></svg>
-                    </span>
-                    <div>
-                        <h2 id="profile-help-title">Butuh Bantuan Pesanan?</h2>
-                        @if ($whatsappUrl)
-                            <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">
-                                WhatsApp Warung: {{ $pickup['phone'] }}
-                            </a>
-                        @else
-                            <p>Kontak warung belum tersedia.</p>
-                        @endif
-                    </div>
-                </section>
             </aside>
 
             <div class="profile-content">
@@ -126,10 +110,10 @@
                             <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6.5 17a2.5 2.5 0 0 1 5 0M14 9h3M14 13h3"/></svg>
                         </span>
                         <div>
-                            <h2 id="profile-details-title">Biodata &amp; Kontak Pengambilan</h2>
+                            <h2 id="profile-details-title">Informasi Profil dan Kontak</h2>
                             <p>Data ini digunakan untuk menghubungi Anda saat menyiapkan pesanan.</p>
                         </div>
-                        <span class="profile-panel-tag">Sembako Mandiri</span>
+                        <span class="profile-panel-tag">Profil Pembeli</span>
                     </div>
 
                     <form method="POST" action="{{ route('pembeli.profile.update') }}" class="profile-form">
@@ -140,12 +124,12 @@
                             <label class="profile-field" for="nama">
                                 <span>Nama Lengkap <strong>*</strong></span>
                                 <input id="nama" name="nama" type="text" value="{{ old('nama', $user->nama) }}" maxlength="100" autocomplete="name" required>
-                                <small>Sesuaikan nama dengan identitas akun belanja.</small>
+                                <small>Nama yang digunakan pada pesanan.</small>
                             </label>
                             <label class="profile-field" for="nama_panggilan">
                                 <span>Nama Panggilan di Warung</span>
                                 <input id="nama_panggilan" name="nama_panggilan" type="text" value="{{ old('nama_panggilan', $user->nama_panggilan) }}" maxlength="100" autocomplete="nickname">
-                                <small>Mempermudah kasir mengenali pesanan Anda.</small>
+                                <small>Nama panggilan untuk mengenali pesanan Anda.</small>
                             </label>
                             <label class="profile-field" for="no_hp">
                                 <span>Nomor WhatsApp Aktif <strong>*</strong></span>
@@ -160,7 +144,7 @@
                             <label class="profile-field profile-field-full" for="catatan_pengambilan">
                                 <span>Catatan Pengambilan Rutin <small>(Opsional)</small></span>
                                 <textarea id="catatan_pengambilan" name="catatan_pengambilan" maxlength="500" rows="2" placeholder="Contoh: biasa ambil sepulang kerja pukul 17.30">{{ old('catatan_pengambilan', $user->catatan_pengambilan) }}</textarea>
-                                <small>Catatan ini disimpan di profil untuk memudahkan pengambilan berikutnya.</small>
+                                <small>Catatan ini tersimpan untuk pesanan berikutnya.</small>
                             </label>
                         </div>
 
@@ -168,7 +152,7 @@
                             <a class="button button-muted" href="{{ route('pembeli.profile.edit') }}">Batal</a>
                             <button class="button button-primary" type="submit">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4zM8 4v6h8V4M8 20v-6h8v6"/></svg>
-                                Simpan Perubahan Profil
+                                Simpan Profil
                             </button>
                         </div>
                     </form>
@@ -180,8 +164,8 @@
                             <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
                         </span>
                         <div>
-                            <h2 id="profile-security-title">Ubah Kata Sandi (Keamanan Akun)</h2>
-                            <p>Perbarui kata sandi secara berkala untuk menjaga keamanan akun.</p>
+                            <h2 id="profile-security-title">Ubah Kata Sandi</h2>
+                            <p>Perbarui kata sandi akun Anda.</p>
                         </div>
                     </div>
 
@@ -243,8 +227,8 @@
                             <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3m5 0h8M13 4v6M9 14v6"/></svg>
                         </span>
                         <div>
-                            <h2 id="profile-preferences-title">Preferensi Pengambilan Mandiri</h2>
-                            <p>Atur preferensi untuk menyiapkan pesanan lebih nyaman.</p>
+                            <h2 id="profile-preferences-title">Pengambilan dan Pembayaran</h2>
+                            <p>Atur preferensi yang digunakan saat membuat pesanan.</p>
                         </div>
                     </div>
 
@@ -253,7 +237,7 @@
                             <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
                         </span>
                         <div class="profile-preference-copy">
-                            <small>Titik Ambil Favorit</small>
+                            <small>Titik Pengambilan</small>
                             <strong>{{ $pickup['name'] }}</strong>
                             <p>{{ $pickup['address'] }}</p>
                         </div>
@@ -265,7 +249,7 @@
                             <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 10h16M8 15h3"/><path d="M8 3v3M16 3v3"/></svg>
                         </span>
                         <div class="profile-preference-copy">
-                            <small>Metode Bayar Paling Sering</small>
+                            <small>Metode Pembayaran</small>
                             <strong>
                                 @switch($user->preferred_payment)
                                     @case('qris') QRIS @break
@@ -273,7 +257,7 @@
                                     @default Belum dipilih
                                 @endswitch
                             </strong>
-                            <p>Metode checkout WARUNGTRI yang dapat dipilih.</p>
+                            <p>Metode pembayaran yang dapat dipilih saat checkout.</p>
                         </div>
                         <form method="POST" action="{{ route('pembeli.profile.payment-preference') }}" class="profile-payment-form">
                             @csrf
@@ -298,7 +282,7 @@
                             <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/><path d="M4 4 2.5 2.5M20 4l1.5-1.5"/></svg>
                         </span>
                         <div class="profile-preference-copy">
-                            <small>Notifikasi WhatsApp Pesanan Dibungkus</small>
+                            <small>Notifikasi WhatsApp Pesanan</small>
                             <strong>{{ $user->notify_whatsapp_ready ? 'Preferensi aktif' : 'Preferensi nonaktif' }}</strong>
                             <p>Preferensi ini tersimpan di akun; pengiriman WhatsApp otomatis belum terintegrasi.</p>
                         </div>
@@ -314,6 +298,34 @@
                             <button class="button button-muted profile-preference-action" type="submit">Simpan Pilihan</button>
                         </form>
                     </article>
+                </section>
+
+                <section class="profile-panel" id="profile-help" aria-labelledby="profile-help-title">
+                    <div class="profile-panel-heading">
+                        <span class="profile-panel-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M4 5h16v12h-9l-5 3v-3H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                        </span>
+                        <div>
+                            <h2 id="profile-help-title">Bantuan dan Kontak Warung</h2>
+                            <p>Hubungi warung untuk bantuan pengambilan atau status pesanan.</p>
+                        </div>
+                    </div>
+                    <div class="profile-help-grid">
+                        @if ($whatsappUrl)
+                            <a class="profile-help-action" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">
+                                <span>WhatsApp Warung</span>
+                                <strong>{{ $pickup['phone'] }}</strong>
+                            </a>
+                        @endif
+                        <a class="profile-help-action" href="{{ $pickup['map_url'] }}" target="_blank" rel="noopener noreferrer">
+                            <span>Titik Pengambilan</span>
+                            <strong>{{ $pickup['address'] }}</strong>
+                        </a>
+                        <a class="profile-help-action" href="{{ route('pembeli.orders.index') }}">
+                            <span>Lihat Pesanan</span>
+                            <strong>Riwayat Belanja</strong>
+                        </a>
+                    </div>
                 </section>
             </div>
         </div>

@@ -26,22 +26,22 @@
             <form method="POST" action="{{ route('pemilik.pesanan.status', $order) }}">
                 @csrf @method('PATCH')
                 <div class="admin-field"><label for="status_pesanan">Status</label><select id="status_pesanan" name="status_pesanan" required><option value="menunggu_diproses" @selected($order->status_pesanan === 'menunggu_diproses')>Menunggu Diproses</option><option value="diproses" @selected($order->status_pesanan === 'diproses')>Diproses</option><option value="siap_diambil" @selected($order->status_pesanan === 'siap_diambil')>Siap Diambil</option><option value="selesai" @selected($order->status_pesanan === 'selesai')>Selesai</option><option value="dibatalkan" @selected($order->status_pesanan === 'dibatalkan')>Dibatalkan</option></select></div>
-                <button class="admin-button" type="submit" style="margin-top:10px">Simpan Status</button>
+                <button class="admin-button admin-payment-section" type="submit">Simpan Status</button>
             </form>
 
             @if ($order->pembayaran)
-                <div style="margin-top:16px">
+                <div class="admin-section-spacing">
                     <h3>Pembayaran</h3>
                     <div>Metode: {{ $order->pembayaran->metode_pembayaran === 'qris' ? 'QRIS' : 'Tunai Saat Ambil' }}</div>
                     <div>Status: {{ ucfirst(str_replace('_', ' ', $order->pembayaran->status_pembayaran)) }}</div>
                     @if ($order->pembayaran->metode_pembayaran === 'qris' && $order->pembayaran->status_pembayaran !== 'dibayar' && blank($order->pembayaran->midtrans_order_id))
-                        <form method="POST" action="{{ route('pemilik.pesanan.confirm-payment', $order) }}" style="margin-top:10px">@csrf<button class="admin-button" type="submit">Konfirmasi Pembayaran QRIS</button></form>
+                        <form method="POST" action="{{ route('pemilik.pesanan.confirm-payment', $order) }}" class="admin-payment-section">@csrf<button class="admin-button" type="submit">Konfirmasi Pembayaran QRIS</button></form>
                     @endif
                 </div>
             @endif
         </article>
 
-        <article class="admin-form-card" style="grid-column:1/-1">
+        <article class="admin-form-card admin-full-span">
             <h3>Produk Pesanan</h3>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Produk</th><th>Jumlah</th><th>Harga Satuan</th><th>Subtotal</th></tr></thead><tbody>
                 @foreach ($order->detailPesanan as $item)

@@ -12,7 +12,7 @@
             <span>Halo, {{ auth()->user()->nama }}. Pantau stok, produk, dan pesanan dari satu halaman.</span>
         </div>
         <div class="admin-actions">
-            <a class="admin-button" href="{{ route('pemilik.produk.create') }}">+ Tambah Produk</a>
+            <a class="admin-button" href="{{ route('pemilik.produk.create') }}"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Tambah Produk</a>
             <a class="admin-button admin-button-outline" href="{{ route('pemilik.stok.index') }}">Kelola Stok</a>
         </div>
     </section>

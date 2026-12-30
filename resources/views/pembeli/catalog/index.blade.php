@@ -11,13 +11,13 @@
 
         <section class="catalog-intro">
             <div>
-                <span class="section-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 10l2-6h14l2 6M8 20v-6h4v6"/></svg> Warung sembako amanah &amp; segar</span>
-                <h1>Katalog Produk Sembako Lengkap</h1>
-                <p>Temukan stok sembako terkini dengan harga bersaing. Pilih produk dan pesan sekarang untuk diambil di warung.</p>
+                <span class="section-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 10l2-6h14l2 6M8 20v-6h4v6"/></svg> Katalog produk</span>
+                <h1>Katalog sembako</h1>
+                <p>Lihat produk, harga, dan stok yang tersedia di Warung Tri.</p>
             </div>
             <div class="catalog-pickup-note">
                 <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14v12H5zM9 8V5a3 3 0 0 1 6 0v3M12 12v4"/></svg></span>
-                <span><small>Metode pengambilan</small><strong>Ambil Langsung Tanpa Antre</strong></span>
+                <span><small>Metode pengambilan</small><strong>Ambil pesanan di warung</strong></span>
             </div>
         </section>
 
@@ -27,7 +27,7 @@
                     <label class="sr-only" for="catalog-search">Cari nama produk</label>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
                     <input id="catalog-search" type="search" name="q" value="{{ $search }}" placeholder="Cari beras pandan wangi, minyak goreng 2L, telur ayam..." maxlength="100">
-                    <button class="catalog-search-submit" type="submit" aria-label="Cari produk">&#8981;</button>
+                    <button class="catalog-search-submit" type="submit" aria-label="Cari produk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
                 </div>
                 @if ($selectedCategory)
                     <input type="hidden" name="kategori" value="{{ $selectedCategory }}">
@@ -41,7 +41,7 @@
                 @if ($stockFilter !== 'semua')
                     <input type="hidden" name="stok" value="{{ $stockFilter }}">
                 @endif
-                <span class="catalog-total"><i></i> Menampilkan {{ $products->total() }} Produk Sembako</span>
+                <span class="catalog-total"><i></i> {{ $products->total() }} produk ditemukan</span>
                 <label class="catalog-sort-label">
                     <span>Urutkan:</span>
                     <select name="sort">
@@ -66,7 +66,7 @@
         <div class="catalog-layout">
             <aside class="catalog-filter-panel">
                 <div class="catalog-filter-heading">
-                    <h2><span aria-hidden="true">&#9776;</span> Filter Sembako</h2>
+                    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Filter Produk</h2>
                     <a href="{{ route('pembeli.catalog', ['q' => $search ?: null]) }}">Reset</a>
                 </div>
 
@@ -125,8 +125,8 @@
                 </form>
 
                 <div class="filter-reassurance">
-                    <strong><span aria-hidden="true">&#10003;</span> Pasti Ada, Pasti Segar</strong>
-                    <p>Produk disiapkan sesuai ketersediaan stok warung. Pembayaran dilakukan saat pengambilan.</p>
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> Informasi stok produk</strong>
+                    <p>Stok dan harga diperbarui sesuai data Warung Tri. Pembayaran dilakukan sesuai metode yang dipilih.</p>
                 </div>
             </aside>
 
@@ -136,7 +136,7 @@
                     @if ($selectedCategory)
                         @foreach ($categories as $category)
                             @if ((string) $selectedCategory === (string) $category->id_kategori)
-                                <a class="filter-chip" href="{{ route('pembeli.catalog', $queryWithoutCategory) }}">{{ $category->nama_kategori }} <span aria-hidden="true">&times;</span></a>
+                                <a class="filter-chip" href="{{ route('pembeli.catalog', $queryWithoutCategory) }}">{{ $category->nama_kategori }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>
                             @endif
                         @endforeach
                     @else
@@ -148,13 +148,13 @@
                             @if ($minPrice !== null) Rp {{ number_format((float) $minPrice, 0, ',', '.') }} @else Bebas @endif
                             &ndash;
                             @if ($maxPrice !== null) Rp {{ number_format((float) $maxPrice, 0, ',', '.') }} @else Bebas @endif
-                            <span aria-hidden="true">&times;</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
                         </a>
                     @endif
                     @if ($stockFilter !== 'semua')
                         <a class="filter-chip" href="{{ route('pembeli.catalog', $queryWithoutStock) }}">
                             {{ $stockFilter === 'tersedia' ? 'Stok Tersedia' : 'Stok Menipis' }}
-                            <span aria-hidden="true">&times;</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
                         </a>
                     @endif
                     <a class="filter-reset-link" href="{{ route('pembeli.catalog', ['q' => $search ?: null]) }}">Hapus Semua</a>
@@ -172,10 +172,10 @@
                     </div>
                 @else
                     <div class="empty-state catalog-empty-state">
-                        <span class="empty-state-icon" aria-hidden="true">&#8981;</span>
-                        <h2>{{ $search || $selectedCategory || $minPrice !== null || $maxPrice !== null || $stockFilter !== 'semua' ? 'Produk tidak ditemukan' : 'Katalog belum memiliki produk' }}</h2>
-                        <p>{{ $search || $selectedCategory || $minPrice !== null || $maxPrice !== null || $stockFilter !== 'semua' ? 'Coba ubah kata pencarian atau sesuaikan filter yang dipilih.' : 'Produk akan tampil di sini setelah tersedia dari warung.' }}</p>
-                        <a class="button button-muted" href="{{ route('pembeli.catalog', ['q' => $search ?: null]) }}">Lihat Semua Produk</a>
+                        <span class="empty-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+                        <h2>{{ $search || $selectedCategory || $minPrice !== null || $maxPrice !== null || $stockFilter !== 'semua' ? 'Produk tidak ditemukan' : 'Belum ada produk' }}</h2>
+                        <p>{{ $search || $selectedCategory || $minPrice !== null || $maxPrice !== null || $stockFilter !== 'semua' ? 'Ubah kata pencarian atau filter.' : 'Produk akan muncul setelah ditambahkan ke katalog.' }}</p>
+                        <a class="button button-muted" href="{{ route('pembeli.catalog', ['q' => $search ?: null]) }}">Lihat semua produk</a>
                     </div>
                 @endif
             </section>

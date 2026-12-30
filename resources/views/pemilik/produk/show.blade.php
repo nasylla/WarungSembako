@@ -34,7 +34,7 @@
             </div>
         </article>
 
-        <article class="admin-form-card" style="grid-column: 1 / -1">
+        <article class="admin-form-card admin-full-span">
             <h3>Riwayat Stok Terakhir</h3>
             @if ($product->riwayatStok->isEmpty())
                 <div class="admin-empty">Belum ada perubahan stok.</div>

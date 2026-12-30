@@ -3,28 +3,47 @@
 @section('title', 'Profil & Pengaturan - WARUNGTRI')
 @section('breadcrumb', 'Beranda Admin / Profil & Pengaturan')
 @section('header', 'Profil Admin & Pengaturan Toko')
+@section('body-class', 'admin-profile-page')
 
 @section('content')
-    <section class="admin-page-heading"><div><p>Identitas &amp; Operasional</p><h2>Profil Admin &amp; Pengaturan Toko</h2><span>Perbarui identitas Admin serta lihat konfigurasi titik pengambilan warung.</span></div></section>
+    <section class="admin-page-heading admin-profile-heading">
+        <div>
+            <p>Identitas &amp; Operasional</p>
+            <h2>Profil dan Pengaturan Toko</h2>
+            <span>Perbarui informasi pemilik dan konfigurasi pengambilan pesanan.</span>
+        </div>
+    </section>
 
-    <section class="admin-form-grid">
-        <article class="admin-form-card">
-            <h3>Informasi Akun Pemilik</h3>
+    <div class="admin-profile-layout">
+        <article class="admin-form-card admin-profile-card">
+            <div class="admin-profile-card-heading">
+                <div>
+                    <h3>Informasi Pemilik</h3>
+                    <p>Data yang digunakan untuk akun dan komunikasi toko.</p>
+                </div>
+            </div>
             <form method="POST" action="{{ route('pemilik.profil.update') }}">
                 @csrf @method('PATCH')
                 <div class="admin-form-fields">
                     <div class="admin-field admin-field-full"><label for="nama">Nama Lengkap</label><input id="nama" name="nama" type="text" maxlength="100" value="{{ old('nama', $admin->nama) }}" required></div>
                     <div class="admin-field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="255" value="{{ old('email', $admin->email) }}" required></div>
                     <div class="admin-field"><label for="no_hp">Nomor WhatsApp</label><input id="no_hp" name="no_hp" type="text" maxlength="20" value="{{ old('no_hp', $admin->no_hp) }}" required></div>
-                    <div class="admin-field"><label for="password">Password Baru</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password"></div>
-                    <div class="admin-field"><label for="password_confirmation">Konfirmasi Password</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password"></div>
+                    <div class="admin-field"><label for="password">Kata Sandi Baru</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password"></div>
+                    <div class="admin-field"><label for="password_confirmation">Konfirmasi Kata Sandi</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password"></div>
                 </div>
-                <button class="admin-button" type="submit" style="margin-top:14px">Simpan Profil</button>
+                <div class="admin-profile-actions">
+                    <button class="admin-button" type="submit">Simpan Profil</button>
+                </div>
             </form>
         </article>
 
-        <article class="admin-form-card">
-            <h3>Konfigurasi Titik Pengambilan</h3>
+        <article class="admin-form-card admin-profile-card">
+            <div class="admin-profile-card-heading">
+                <div>
+                    <h3>Pengaturan Toko dan Pengambilan</h3>
+                    <p>Informasi yang digunakan pembeli untuk mengetahui lokasi, jam, dan pembayaran.</p>
+                </div>
+            </div>
             <form method="POST" action="{{ route('pemilik.profil.update') }}">
                 @csrf @method('PATCH')
                 <div class="admin-form-fields">
@@ -40,8 +59,10 @@
                 <input type="hidden" name="email" value="{{ old('email', $admin->email) }}">
                 <input type="hidden" name="no_hp" value="{{ old('no_hp', $admin->no_hp) }}">
 
-                <button class="admin-button" type="submit" style="margin-top:14px">Simpan Pengaturan Toko</button>
+                <div class="admin-profile-actions">
+                    <button class="admin-button" type="submit">Simpan Pengaturan Toko</button>
+                </div>
             </form>
         </article>
-    </section>
+    </div>
 @endsection

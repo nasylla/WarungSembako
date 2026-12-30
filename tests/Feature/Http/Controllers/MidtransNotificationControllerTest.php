@@ -59,8 +59,8 @@ class MidtransNotificationControllerTest extends TestCase
 
         $this->get(route('pembeli.orders.show', $payment->pesanan))
             ->assertOk()
-            ->assertSee('Pembayaran Berhasil!')
-            ->assertSee('Pesanan ini sudah dibayar')
+            ->assertSee('Pembayaran berhasil')
+            ->assertSee('Pembayaran pesanan telah tercatat')
             ->assertDontSee('<textarea data-qris-url', false)
             ->assertSee('Dibayar');
     }

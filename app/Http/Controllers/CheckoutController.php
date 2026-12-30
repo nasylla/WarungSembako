@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
@@ -162,7 +163,7 @@ class CheckoutController extends Controller
                 'tanggal_pembayaran' => null,
                 'kode_qris' => null,
                 'midtrans_order_id' => $validated['metode_pembayaran'] === 'qris'
-                    ? 'WS-'.$order->getKey()
+                    ? 'WS-'.$order->getKey().'-'.Str::upper(Str::random(10))
                     : null,
             ]);
 
@@ -175,7 +176,27 @@ class CheckoutController extends Controller
             try {
                 $midtrans->createQrisTransaction($order->pembayaran);
             } catch (Exception $exception) {
-                report($exception);
+                $isConflict = str_contains(strtolower($exception->getMessage()), '406')
+                    || str_contains(strtolower($exception->getMessage()), 'conflict');
+
+                if ($isConflict) {
+                    try {
+                        $payment = $order->pembayaran;
+                        $payment->midtrans_order_id = 'WS-'.$order->getKey().'-'.Str::upper(Str::random(10));
+                        $payment->midtrans_transaction_id = null;
+                        $payment->qris_url = null;
+                        $payment->save();
+                        $midtrans->createQrisTransaction($payment);
+
+                        return redirect()
+                            ->route('pembeli.orders.show', $order)
+                            ->with('status', 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran melalui QRIS.');
+                    } catch (Exception $retryException) {
+                        report($retryException);
+                    }
+                } else {
+                    report($exception);
+                }
 
                 return redirect()
                     ->route('pembeli.orders.show', $order)

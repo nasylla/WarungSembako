@@ -17,9 +17,9 @@
         </nav>
 
         <div class="page-intro">
-            <p class="section-kicker">Satu langkah lagi</p>
-            <h1>Keranjang &amp; Konfirmasi Checkout</h1>
-            <p>Lengkapi data pengambil dan periksa kembali pesanan sebelum dikonfirmasi.</p>
+            <p class="section-kicker">Checkout</p>
+            <h1>Konfirmasi Pesanan</h1>
+            <p>Isi data pengambil dan periksa pesanan sebelum dibuat.</p>
         </div>
 
         <nav class="checkout-stepper" aria-label="Tahapan pemesanan">
@@ -38,7 +38,7 @@
 
         @if ($items->isEmpty())
             <div class="empty-state">
-                <span class="empty-state-icon" aria-hidden="true">&#9635;</span>
+                <span class="empty-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span>
                 <h2>Belum ada produk untuk checkout</h2>
                 <p>Tambahkan produk ke keranjang terlebih dahulu.</p>
                 <a class="button button-primary" href="{{ route('pembeli.catalog') }}">Kembali ke Katalog</a>
@@ -49,7 +49,7 @@
                     <section class="checkout-panel">
                         <div class="checkout-section-heading">
                             <span>1</span>
-                            <div><h2>Daftar Belanja Sembako</h2><p>Pastikan jumlah dan ketersediaan produk sudah sesuai.</p></div>
+                            <div><h2>Daftar Produk</h2><p>Periksa jumlah dan ketersediaan produk.</p></div>
                         </div>
                         <div class="checkout-items">
                             @foreach ($items as $item)
@@ -126,10 +126,10 @@
                     </section>
 
                     <section class="pickup-time-banner">
-                        <span class="pickup-time-icon" aria-hidden="true">&#9201;</span>
+                        <span class="pickup-time-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                         <div>
-                            <h2>Waktu Penyiapan Kilat: 10–15 Menit</h2>
-                            <p>Pesanan disiapkan oleh Warung Tri dan dapat diambil setelah status pesanan dikonfirmasi.</p>
+                            <h2>Pengambilan Pesanan</h2>
+                            <p>Pesanan dapat diambil setelah status menunjukkan pesanan siap diambil.</p>
                         </div>
                     </section>
                 </div>
@@ -138,8 +138,8 @@
                     <section class="checkout-pickup-alert" role="note">
                         <span class="checkout-alert-icon" aria-hidden="true">!</span>
                         <div>
-                            <strong>PERHATIAN PENTING</strong>
-                            <p>Pesanan wajib diambil langsung di {{ $pickup['name'] }}. Tidak tersedia layanan pengiriman atau kurir.</p>
+                            <strong>Pengambilan pesanan</strong>
+                            <p>Pesanan diambil langsung di {{ $pickup['name'] }}. Layanan pengantaran tidak tersedia.</p>
                             <a href="{{ $pickup['map_url'] }}" target="_blank" rel="noopener noreferrer">{{ $pickup['address'] }}</a>
                             <small>{{ $pickup['hours'] }} &middot; <a href="tel:{{ $pickupPhoneLink }}">{{ $pickup['phone'] }}</a></small>
                         </div>
@@ -147,18 +147,18 @@
 
                     <section class="checkout-panel checkout-payment-panel">
                         <h2>Metode Pembayaran</h2>
-                        <p class="payment-panel-intro">Pilih kenyamanan cara pelunasan pesanan Anda.</p>
+                        <p class="payment-panel-intro">Pilih cara pembayaran pesanan.</p>
                         <form id="checkout-form" method="POST" action="{{ route('pembeli.checkout.store') }}">
                             @csrf
                             <fieldset class="checkout-payment-methods">
                                 <label class="payment-option">
                                     <input type="radio" name="metode_pembayaran" value="tunai_saat_ambil" @checked(! $qrisEnabled || old('metode_pembayaran', 'tunai_saat_ambil') !== 'qris') required>
-                                    <span class="payment-option-icon" aria-hidden="true">&#9636;</span>
+                                    <span class="payment-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>
                                     <span><strong>Tunai di Kasir</strong><small>Bayar langsung saat mengambil pesanan.</small></span>
                                 </label>
                                 <label class="payment-option">
                                     <input type="radio" name="metode_pembayaran" value="qris" @checked(old('metode_pembayaran') === 'qris')>
-                                    <span class="payment-option-icon" aria-hidden="true">&#9646;</span>
+                                    <span class="payment-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2z"/></svg></span>
                                     <span>
                                         <strong>QRIS</strong>
                                         <small>{{ $qrisEnabled ? 'Bayar menggunakan QR dinamis sesuai total pesanan.' : 'Pilihan dapat dipilih, tetapi belum dapat diproses karena konfigurasi pembayaran belum lengkap.' }}</small>
@@ -186,9 +186,9 @@
                         <div class="summary-row"><span>Biaya layanan &amp; kemasan</span><strong>Rp 0 (Gratis)</strong></div>
                         <div class="summary-row"><span>Biaya pengiriman</span><strong>Rp 0 (Ambil mandiri)</strong></div>
                         <div class="summary-total"><span>Total pembayaran</span><strong>Rp {{ number_format(\App\Support\Money::fromCents($totalCents), 0, ',', '.') }}</strong></div>
-                        <button class="button button-primary button-full checkout-submit" type="submit" form="checkout-form">Konfirmasi &amp; Buat Pesanan</button>
-                        <p class="checkout-consent">Dengan menekan tombol di atas, Anda menyetujui untuk mengambil barang langsung di Warung Tri.</p>
-                        <p class="checkout-safety-note"><span aria-hidden="true">&#128274;</span> Transaksi aman <span aria-hidden="true">&bull;</span> Stok terjamin</p>
+                        <button class="button button-primary button-full checkout-submit" type="submit" form="checkout-form">Buat Pesanan</button>
+                        <p class="checkout-consent">Dengan membuat pesanan, Anda setuju mengambil pesanan langsung di Warung Tri.</p>
+                        <p class="checkout-safety-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Pesanan dicatat <span aria-hidden="true">&bull;</span> Stok diperiksa kembali</p>
                         <a class="text-link summary-back-link" href="{{ route('pembeli.cart') }}">&larr; Kembali ke Keranjang</a>
                         <p class="summary-note">Stok diperiksa kembali dan dikurangi hanya setelah pesanan berhasil dibuat.</p>
                     </section>

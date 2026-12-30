@@ -30,8 +30,8 @@ class StorefrontTest extends TestCase
             ->get(route('pembeli.home'))
             ->assertOk()
             ->assertSee($product->nama_produk)
-            ->assertSee('Kategori Pilihan Warga')
-            ->assertDontSee('Rekomendasi Produk Serupa');
+            ->assertSee('Belanja berdasarkan kategori')
+            ->assertDontSee('Produk serupa');
 
         $this->get(route('pembeli.catalog', ['q' => 'Beras']))
             ->assertOk()
@@ -42,14 +42,14 @@ class StorefrontTest extends TestCase
         $this->get(route('pembeli.products.show', $product))
             ->assertOk()
             ->assertSee($product->deskripsi)
-            ->assertSee('Atur Jumlah Pembelian')
+            ->assertSee('Jumlah')
             ->assertSee('name="next_step"', false)
             ->assertSee('value="stay"', false)
             ->assertSee('data-async-cart-add', false)
             ->assertSee('Beli Sekarang')
-            ->assertSee('Rekomendasi Produk Serupa');
+            ->assertSee('Produk serupa');
 
-        $this->get(route('pembeli.cart'))->assertOk()->assertSee('Keranjang Anda masih kosong');
+        $this->get(route('pembeli.cart'))->assertOk()->assertSee('Keranjang masih kosong');
         $this->get(route('pembeli.checkout'))->assertOk()->assertSee('Belum ada produk untuk checkout');
         $this->get(route('pembeli.orders.index'))->assertOk()->assertSee('Belum ada riwayat pesanan');
 
@@ -57,12 +57,23 @@ class StorefrontTest extends TestCase
         $this->assertFileExists(public_path('images/logo-warungtri.png'));
     }
 
-    public function test_buyer_name_links_to_profile_across_storefront_pages(): void
+    public function test_order_history_uses_the_shared_left_aligned_footer(): void
+    {
+        $buyer = $this->createBuyer();
+
+        $this->actingAs($buyer)
+            ->get(route('pembeli.orders.index'))
+            ->assertOk()
+            ->assertSee(date('Y').' WARUNGTRI. Informasi lokasi dan layanan resmi WARUNGTRI.')
+            ->assertDontSee('is-centered', false);
+    }
+
+    public function test_buyer_account_menu_shows_name_across_storefront_pages(): void
     {
         $buyer = $this->createBuyer();
         $category = $this->createCategory();
         $product = $this->createProduct($category);
-        $profileNameLink = '<a class="profile-name-link" href="'.route('pembeli.profile.edit').'" title="'.$buyer->nama.'">'.$buyer->nama.'</a>';
+        $profileName = '<span class="profile-name-link" title="'.$buyer->nama.'">'.$buyer->nama.'</span>';
         $pages = [
             route('pembeli.home'),
             route('pembeli.catalog'),
@@ -76,12 +87,13 @@ class StorefrontTest extends TestCase
             $this->actingAs($buyer)
                 ->get($page)
                 ->assertOk()
-                ->assertSee($profileNameLink, false)
-                ->assertSee('aria-label="Buka menu akun"', false)
-                ->assertDontSee('profile-menu-name', false)
-                ->assertSee('class="profile-menu-link" href="'.route('pembeli.profile.edit').'">Profil &amp; Akun</a>', false)
+                ->assertSee($profileName, false)
+                ->assertSee('aria-label="Buka menu akun '.$buyer->nama.'"', false)
+                ->assertSee('Akun Pembeli')
+                ->assertSee('Setelan Akun')
+                ->assertSee('class="profile-menu-link" href="'.route('pembeli.profile.edit').'">', false)
                 ->assertSee('<form method="POST" action="'.route('logout').'">', false)
-                ->assertSee('>Keluar</button>', false);
+                ->assertSee('class="profile-menu-logout"', false);
         }
     }
 
@@ -340,7 +352,7 @@ class StorefrontTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('Belanja Kebutuhan Pokok')
+            ->assertSee('Belanja sembako')
             ->assertSee('Cari Produk')
             ->assertSee('href="'.route('login').'"', false)
             ->assertSee('Profil Pembeli');
@@ -348,7 +360,7 @@ class StorefrontTest extends TestCase
         $this->get(route('pembeli.catalog'))->assertOk()->assertSee($product->nama_produk);
         $this->get(route('pembeli.products.show', $product))
             ->assertOk()
-            ->assertSee('Rekomendasi Produk Serupa');
+            ->assertSee('Produk serupa');
 
         $this->post(route('pembeli.cart.add', $product), ['jumlah' => 1])
             ->assertRedirect(route('login'));
@@ -442,7 +454,7 @@ class StorefrontTest extends TestCase
             ->assertSee($address)
             ->assertSee('05.00–11.00 WIB')
             ->assertSee('+62 889-8528-5404')
-            ->assertSee('10–15 Menit')
+            ->assertSee('Pengambilan Pesanan')
             ->assertSee('href="'.$mapUrl.'"', false)
             ->assertSee('href="tel:+6288985285404"', false);
     }
@@ -486,7 +498,7 @@ class StorefrontTest extends TestCase
         $this->assertDatabaseMissing('detail_keranjang', ['id_detail_keranjang' => $item->getKey()]);
         $this->get(route('pembeli.cart'))
             ->assertOk()
-            ->assertSee('Keranjang Anda masih kosong');
+            ->assertSee('Keranjang masih kosong');
     }
 
     public function test_cart_shows_product_subtotals_and_total_from_database_items(): void
@@ -524,7 +536,7 @@ class StorefrontTest extends TestCase
         $this->actingAs($buyer)->post(route('pembeli.cart.add', $product), ['jumlah' => 2]);
         $this->get(route('pembeli.checkout'))
             ->assertOk()
-            ->assertSee('Daftar Belanja Sembako')
+            ->assertSee('Daftar Produk')
             ->assertSee($product->nama_produk)
             ->assertSee('Data Pengambil Pesanan')
             ->assertSee('Rincian Pembayaran')

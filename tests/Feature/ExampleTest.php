@@ -14,9 +14,9 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('Belanja Kebutuhan Pokok')
-            ->assertSee('Kategori Pilihan Warga')
-            ->assertSee('Masuk')
+            ->assertSee('Belanja sembako')
+            ->assertSee('Belanja berdasarkan kategori')
+            ->assertSee('Profil Pembeli')
             ->assertDontSee('Login Pemilik')
             ->assertDontSee('Kebutuhan harian, lebih dekat dengan Anda');
     }

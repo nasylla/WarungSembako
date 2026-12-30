@@ -6,7 +6,7 @@
 
 @section('content')
     <section class="admin-page-heading">
-        <div><p>Antrean Pembelian</p><h2>Pesanan Pelanggan</h2><span>Lihat pesanan masuk, pembayaran, dan lanjutkan proses pengambilan.</span></div>
+        <div><p>Pesanan Pembeli</p><h2>Daftar Pesanan</h2><span>Periksa pesanan masuk, pembayaran, dan proses pengambilan.</span></div>
     </section>
 
     <section class="admin-panel">
@@ -33,6 +33,6 @@
                 <tr><td colspan="7"><div class="admin-empty">Belum ada pesanan yang sesuai.</div></td></tr>
             @endforelse
         </tbody></table></div>
-        <div class="admin-pagination">{{ $orders->links() }}</div>
+        <div class="admin-pagination">{{ $orders->links('vendor.pagination.storefront') }}</div>
     </section>
 @endsection

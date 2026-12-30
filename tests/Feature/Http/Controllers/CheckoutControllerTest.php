@@ -81,6 +81,48 @@ class CheckoutControllerTest extends TestCase
             ->assertSee($qrUrl, false);
     }
 
+    public function test_qris_checkout_retries_automatically_after_midtrans_conflict(): void
+    {
+        $this->configureMidtrans();
+        $buyer = $this->createBuyer();
+        $this->createCart($buyer, '10000.00', 1, 3);
+        $qrUrl = 'https://api.sandbox.midtrans.com/v2/gopay/retry/qr-code';
+
+        $this->mock(MidtransApiClient::class, function (MockInterface $mock) use ($qrUrl): void {
+            $mock->shouldReceive('chargeQris')
+                ->once()
+                ->andThrow(new \Exception('Midtrans HTTP 406 conflict'));
+            $mock->shouldReceive('chargeQris')
+                ->once()
+                ->andReturnUsing(fn (string $orderId, int $amount): object => (object) [
+                    'status_code' => '201',
+                    'order_id' => $orderId,
+                    'transaction_id' => 'midtrans-tx-auto-retry',
+                    'payment_type' => 'gopay',
+                    'transaction_status' => 'pending',
+                    'gross_amount' => '10000.00',
+                    'actions' => [(object) [
+                        'name' => 'generate-qr-code',
+                        'url' => $qrUrl,
+                    ]],
+                ]);
+        });
+
+        $response = $this->actingAs($buyer)->post(route('pembeli.checkout.store'), [
+            'nama_pengambil' => 'Pembeli Uji',
+            'no_hp_pengambil' => '081234567890',
+            'metode_pembayaran' => 'qris',
+        ]);
+
+        $order = Pesanan::query()->firstOrFail();
+        $payment = Pembayaran::query()->firstOrFail();
+
+        $response->assertRedirect(route('pembeli.orders.show', $order))
+            ->assertSessionHas('status', 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran melalui QRIS.');
+        $this->assertSame($qrUrl, $payment->qris_url);
+        $this->assertSame('midtrans-tx-auto-retry', $payment->midtrans_transaction_id);
+    }
+
     public function test_repeated_qris_checkout_does_not_create_another_order_or_charge(): void
     {
         $this->configureMidtrans();

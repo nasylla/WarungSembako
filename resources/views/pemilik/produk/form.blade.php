@@ -8,8 +8,8 @@
     <section class="admin-page-heading">
         <div>
             <p>Data Produk Sembako</p>
-            <h2>{{ $product ? 'Ubah Informasi Produk' : 'Tambah Produk Baru' }}</h2>
-            <span>Pastikan data harga, stok, satuan, kategori, dan gambar sudah benar.</span>
+            <h2>{{ $product ? 'Edit Produk' : 'Tambah Produk' }}</h2>
+            <span>Periksa harga, stok, satuan, kategori, dan gambar sebelum menyimpan.</span>
         </div>
     </section>
 
@@ -64,14 +64,14 @@
                         <span>Pilih gambar JPG, PNG, atau WEBP<br>maksimal 500 KB</span>
                     @endif
                 </div>
-                <div class="admin-field" style="margin-top:12px">
+                <div class="admin-field admin-image-field">
                     <label for="gambar">{{ $product ? 'Ganti Gambar' : 'Unggah Gambar' }}</label>
                     <input id="gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp">
                 </div>
             </article>
         </section>
 
-        <div class="admin-actions" style="margin-top:16px">
+        <div class="admin-actions admin-form-actions">
             <a class="admin-button admin-button-outline" href="{{ route('pemilik.produk.index') }}">Batal</a>
             <button class="admin-button" type="submit">{{ $product ? 'Simpan Perubahan' : 'Simpan Produk' }}</button>
         </div>

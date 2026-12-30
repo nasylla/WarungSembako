@@ -41,7 +41,7 @@
                 @csrf
                 <input type="hidden" name="jumlah" value="1">
                 <button class="button button-primary" type="submit" name="next_step" value="stay" @disabled($product->stok <= 0)>
-                    <span aria-hidden="true">&plus;</span> Keranjang
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Tambah
                 </button>
             </form>
         </div>
